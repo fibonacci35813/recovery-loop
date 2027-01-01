@@ -1,16 +1,18 @@
 """One complete repeat: from nothing to a robot that gets itself out of trouble, and then the tests.
 
-Everything that depends on luck (normal jobs, training, mistakes, tests) is new in every repeat."""
+Everything that depends on luck (normal jobs, training, mistakes, tests) is new in every repeat. After every stage the
+state is written to disk. Start the same command again after an interruption and it goes on from there."""
 from __future__ import annotations
 
 import collections
 import copy
 import json
 import os
+import pickle
 import time
 from dataclasses import asdict, dataclass
+from functools import partial
 
-import numpy as np
 import torch
 
 from . import exam, recording
@@ -20,7 +22,7 @@ from .explore import explore
 from .loop import Brains, Rulebook, one_round, tally
 from .policy import state, train
 from .recording import minutes
-from .work import cores, each
+from .work import each, threads
 from .world import Physics
 
 
@@ -68,87 +70,160 @@ def until(recs, wanted):
     return out
 
 
-def run(seed: int, believed: Physics, plan=Plan(), book=Rulebook(), out="runs/full", log=print):
-    from functools import partial
-    d = os.path.join(out, f"repeat_{seed}")
-    os.makedirs(d, exist_ok=True)
-    t0 = time.time()
-    base = 10_000_000 * (seed + 1)                                  # every repeat has its own numbers for all random starts
-    say = lambda *a: log(f"[{seed}] {time.time() - t0:5.0f} s ", *a, flush=True) if log is print else log(*a)
-    torch.set_num_threads(cores())
-    fit = lambda recs, k=0: train(recs, seed=seed * 100 + k, steps=plan.steps)
-    R = dict(seed=seed, plan=asdict(plan), book=asdict(book), believed=asdict(believed), rounds=[])
+class Repeat:
+    def __init__(self, seed: int, believed: Physics, plan=None, book=None, out="runs/full", log=print):
+        self.seed, self.believed, self.plan, self.book = seed, believed, plan or Plan(), book or Rulebook()
+        self.d = os.path.join(out, f"repeat_{seed}")
+        os.makedirs(self.d, exist_ok=True)
+        self.base = 10_000_000 * (seed + 1)                          # every repeat has its own numbers for all random starts
+        self.log, self.t = log, time.time()
+        f = os.path.join(self.d, "state.pt")
+        self.S = torch.load(f, weights_only=False) if os.path.exists(f) else dict(stages=[], seconds=0.)
+        self.R = self.S.get("result") or dict(seed=seed, plan=asdict(self.plan), book=asdict(self.book), believed=asdict(believed), rounds=[], exam={})
+        torch.set_num_threads(threads())
 
-    # 1. normal jobs in the twin, first model
-    D_task = normal_jobs(range(base, base + plan.normal), believed)
-    net, loss = fit(D_task)
-    first = task = state(net)
-    say(f"first model from {len(D_task)} normal jobs ({minutes(D_task):.1f} min), loss {loss:.3f}")
+    # ---- small helpers
+    def say(self, text):
+        line = f"[{self.seed}] {(self.S['seconds'] + time.time() - self.t) / 60:5.1f} min  {text}"
+        self.log(line, flush=True) if self.log is print else self.log(line)
 
-    # 2. what goes wrong in the twin, 3. ways out made by the programs
-    E = explore(first, range(base + 100_000, base + 100_000 + plan.explore), believed)
-    ends = collections.Counter(e["end"] for e in E)
-    M = [e["moment"] for e in E if e["moment"] is not None]
-    say("twin:", dict(ends.most_common()))
-    D_rec = ways_out(M, believed, plan.first, plan.second, seed=base, log=lambda *a: None)
-    net, loss = fit(D_rec, 1)
-    rec, known = state(net), registered(D_rec, book.enough)
-    say(f"recovery model from {len(D_rec)} ways out ({minutes(D_rec):.1f} min), loss {loss:.3f}, knows {len(known)} ways out")
-    R["twin"] = dict(ends=ends, robot_hours=round(sum(e["seconds"] for e in E) / 3600, 2), normal_minutes=minutes(D_task), way_out_minutes=minutes(D_rec),
-                     ways_out=collections.Counter(r.about["instruction"] for r in D_rec), registered=known)
-    rec0, known0, twin_minutes = rec, known, minutes(D_rec)
-    recording.save(os.path.join(d, "twin_task.npz"), D_task)
-    recording.save(os.path.join(d, "twin_recovery.npz"), D_rec)
+    def keep(self, stage):
+        """write everything down, so that an interruption costs one stage at most"""
+        self.S["stages"].append(stage)
+        self.S["seconds"] += time.time() - self.t
+        self.t = time.time()
+        self.S["result"] = self.R
+        torch.save(self.S, self._file("state.pt.new"))
+        os.replace(self._file("state.pt.new"), self._file("state.pt"))
+        with open(self._file("result.json"), "w") as f:
+            json.dump(self.R, f, indent=1, default=float)
 
-    # 4. rounds in the robot world
-    robot_recs = []
-    for k in range(1, book.rounds + 1):
-        J = one_round(Brains(task, rec, known), book, believed, base + 200_000 + 10_000 * k, k)
+    def _file(self, name):
+        return os.path.join(self.d, name)
+
+    def fit(self, recs, k=0):
+        return train(recs, seed=self.seed * 100 + k, steps=self.plan.steps)
+
+    def recordings(self, upto):
+        """what the two models learn from after round `upto`"""
+        T, W = recording.load(self._file("twin_task.npz")), recording.load(self._file("twin_recovery.npz"))
+        for k in range(1, upto + 1):
+            for r in recording.load(self._file(f"round_{k}.npz")):
+                s = r.about["source"]
+                T += [r] if s in ("success", "expand") else []
+                W += [r] if s in ("recover", "auto") else []
+        return T, W
+
+    # ---- the stages
+    def twin(self):
+        """normal jobs, first model, mistakes, ways out, first recovery model. All in the twin"""
+        p, b, S = self.plan, self.base, self.S
+        T = normal_jobs(range(b, b + p.normal), self.believed)
+        net, loss = self.fit(T)
+        S["first"] = S["task"] = state(net)
+        self.say(f"first model from {len(T)} normal jobs ({minutes(T):.1f} min), loss {loss:.3f}")
+        E = explore(S["first"], range(b + 100_000, b + 100_000 + p.explore), self.believed)
+        ends = collections.Counter(e["end"] for e in E)
+        self.say("in the twin: " + ", ".join(f"{n} {k}" for k, n in ends.most_common()))
+        W = ways_out([e["moment"] for e in E if e["moment"] is not None], self.believed, p.first, p.second, seed=b, log=lambda *a: None)
+        net, loss = self.fit(W, 1)
+        S["rec0"] = S["rec"] = state(net)
+        S["known0"] = S["known"] = registered(W, self.book.enough)
+        self.say(f"recovery model from {len(W)} ways out ({minutes(W):.1f} min), loss {loss:.3f}, knows {len(S['known'])} instructions")
+        self.R["twin"] = dict(ends=ends, robot_hours=round(sum(e["seconds"] for e in E) / 3600, 2), normal_minutes=minutes(T), way_out_minutes=minutes(W),
+                              ways_out=collections.Counter(r.about["instruction"] for r in W), registered=S["known"])
+        recording.save(self._file("twin_task.npz"), T)
+        recording.save(self._file("twin_recovery.npz"), W)
+
+    def round(self, k):
+        """step 4: the stations work, then both models learn from everything that is new"""
+        S = self.S
+        J = one_round(Brains(S["task"], S["rec"], S["known"]), self.book, self.believed, self.base + 200_000 + 10_000 * k, k)
         got = [r for j in J for r in j.recordings]
         new = collections.defaultdict(list)
         for r in got:
             new[r.about["source"]].append(r)
-        T = tally(J)
-        T.update(round=k, recordings={s: len(v) for s, v in new.items()}, minutes={s: round(minutes(v), 1) for s, v in new.items()},
+        t = tally(J)
+        t.update(round=k, recordings={s: len(v) for s, v in new.items()}, minutes={s: round(minutes(v), 1) for s, v in new.items()},
                  stuck=collections.Counter(e["reason"] for j in J for e in j.events if e["what"] == "stuck"))
-        R["rounds"].append(T)
-        say(f"round {k}: alone {T['done_without_person']}/{T['jobs']}, at once {T['done_at_once']}, person needed {T['person_needed']} "
-            f"({T['person_seconds_per_job']} s per job), ways out by the model {T['ways_out_by_model_worked']}/{T['ways_out_by_model']}")
-        D_task = D_task + new["success"] + new["expand"]
-        D_rec = D_rec + new["recover"] + new["auto"]
-        robot_recs += new["success"] + new["expand"] + new["recover"] + new["auto"]
-        recording.save(os.path.join(d, f"round_{k}.npz"), got)
-        task, rec = state(fit(D_task, 10 * k)[0]), state(fit(D_rec, 10 * k + 1)[0])
-        known = registered(D_rec, book.enough)
-    json.dump(R, open(os.path.join(d, "result.json"), "w"), indent=1, default=float)
+        self.R["rounds"].append(t)
+        self.say(f"round {k}: {t['done_without_person']} of {t['jobs']} done without help ({t['done_at_once']} at once), person needed in {t['person_needed']} "
+                 f"({t['person_seconds_per_job']} s per job), ways out by the model {t['ways_out_by_model_worked']} of {t['ways_out_by_model']}")
+        recording.save(self._file(f"round_{k}.npz"), got)
+        T, W = self.recordings(k)
+        S["task"], S["rec"] = state(self.fit(T, 10 * k)[0]), state(self.fit(W, 10 * k + 1)[0])
+        S["known"] = registered(W, self.book.enough)
 
-    # 5. tests: the same starts for everybody, nobody helps
-    who = {
-        "first model": Brains(first, ways_out="none"),
-        "first model + programs": Brains(first, None, (), "program"),
-        "first model + recovery model": Brains(first, rec0, known0, "model"),
-        "after the rounds": Brains(task, ways_out="none"),
-        "after the rounds + recovery model": Brains(task, rec, known, "model"),
-        "after the rounds + recovery model, then programs": Brains(task, rec, known, "model then program"),
-    }
-    R["minutes"] = dict(task=minutes(D_task), recovery=minutes(D_rec), robot=minutes(robot_recs), twin_ways_out=twin_minutes)
-    if plan.rivals:
-        one = state(fit(D_task + as_one(D_rec), 90)[0])
-        who["one model, same recordings"] = Brains(one, ways_out="none")
-        n = int((twin_minutes + minutes(robot_recs)) * 60 / 20)
-        more_twin = until(normal_jobs(range(base + 300_000, base + 300_000 + n), believed), twin_minutes)
-        more_robot = until([r for r in each(partial(robot_normal_job, believed=believed), range(base + 400_000, base + 400_000 + n), 4) if r], minutes(robot_recs))
-        N = D_task[:0] + recording.load(os.path.join(d, "twin_task.npz")) + more_twin + more_robot
-        R["minutes"]["normal_rival"] = minutes(N)
-        who["normal jobs only, same minutes"] = Brains(state(fit(N, 91)[0]), ways_out="none")
-        say(f"rivals trained: everything in one model, and {minutes(N):.0f} min of normal jobs only (ours: {minutes(D_task) + minutes(D_rec):.0f} min)")
-    torch.save({k: dict(task=b.task, recovery=b.recovery, registered=b.registered, ways_out=b.ways_out) for k, b in who.items()}, os.path.join(d, "models.pt"))
-    T = exam.starts(first, believed, base + 600_000, plan.everyday, plan.stuck, plan.calm)
-    R["exam"] = {}
-    for name, b in who.items():
-        R["exam"][name] = exam.sit(b, T, believed)
-        say(f"{name:50s} {exam.line(R['exam'][name])}")
-        json.dump(R, open(os.path.join(d, "result.json"), "w"), indent=1, default=float)
-    R["took_minutes"] = round((time.time() - t0) / 60, 1)
-    json.dump(R, open(os.path.join(d, "result.json"), "w"), indent=1, default=float)
-    return R
+    def rivals(self):
+        """the same amount of data, used in another way: everything in one model, or only normal jobs"""
+        T, W = self.recordings(self.book.rounds)
+        in_twin = [r for r in W if r.about["source"] == "twin way out"]
+        on_robot = [r for r in T + W if r.about["source"] in ("success", "expand", "recover", "auto")]
+        self.S["one"] = state(self.fit(T + as_one(W), 90)[0])
+        a, b = minutes(in_twin), minutes(on_robot)
+        n = [int(m * 60 / 20) + 4 for m in (a, b)]
+        more = until(normal_jobs(range(self.base + 300_000, self.base + 300_000 + n[0]), self.believed), a)
+        more += until([r for r in each(partial(robot_normal_job, believed=self.believed), range(self.base + 400_000, self.base + 400_000 + n[1]), 4) if r], b)
+        N = recording.load(self._file("twin_task.npz")) + more
+        self.S["normal"] = state(self.fit(N, 91)[0])
+        self.R["minutes"] = dict(task=minutes(T), recovery=minutes(W), twin_ways_out=a, robot=b, normal_rival=minutes(N))
+        self.say(f"rivals trained: everything in one model, and {minutes(N):.0f} min of normal jobs only (ours: {minutes(T) + minutes(W):.0f} min)")
+
+    def contestants(self):
+        S = self.S
+        who = {"first model": Brains(S["first"], ways_out="none"),
+               "first model + programs": Brains(S["first"], ways_out="program"),
+               "first model + recovery model": Brains(S["first"], S["rec0"], S["known0"], "model"),
+               "after the rounds": Brains(S["task"], ways_out="none"),
+               "after the rounds + recovery model": Brains(S["task"], S["rec"], S["known"], "model"),
+               "after the rounds + recovery model, then programs": Brains(S["task"], S["rec"], S["known"], "model then program")}
+        if self.plan.rivals:
+            who |= {"one model, same recordings": Brains(S["one"], ways_out="none"), "normal jobs only, same minutes": Brains(S["normal"], ways_out="none")}
+        return who
+
+    def starts(self):
+        p = self.plan
+        with open(self._file("starts.pkl"), "wb") as f:
+            pickle.dump(exam.starts(self.S["first"], self.believed, self.base + 600_000, p.everyday, p.stuck, p.calm), f)
+
+    def test(self, name):
+        with open(self._file("starts.pkl"), "rb") as f:
+            T = pickle.load(f)
+        self.R["exam"][name] = exam.sit(self.contestants()[name], T, self.believed)
+        self.say(f"{name:50s} {exam.line(self.R['exam'][name])}")
+
+    def go(self):
+        todo = [("twin", self.twin)] + [(f"round {k}", partial(self.round, k)) for k in range(1, self.book.rounds + 1)]
+        todo += [("rivals", self.rivals)] if self.plan.rivals else []
+        for name, f in todo + [("starts", self.starts)]:
+            if name not in self.S["stages"]:
+                f()
+                self.keep(name)
+        for name in self.contestants():
+            if "test " + name not in self.S["stages"]:
+                self.test(name)
+                self.keep("test " + name)
+        self.R["took_minutes"] = round(self.S["seconds"] / 60, 1)
+        if "end" not in self.S["stages"]:
+            self.keep("end")
+        return self.R
+
+
+def run(seed, believed, plan=None, book=None, out="runs/full", log=print):
+    return Repeat(seed, believed, plan, book, out, log).go()
+
+
+def models(folder, seed) -> dict[str, Brains]:
+    """the trained models of a finished repeat"""
+    S = torch.load(os.path.join(folder, f"repeat_{seed}", "state.pt"), weights_only=False)
+    r = Repeat.__new__(Repeat)
+    r.S, r.plan = S, Plan(**S["result"]["plan"])
+    return r.contestants()
+
+
+def spread_out(seeds, believed, plan, book, out):
+    """several repeats at the same time, one per processor core"""
+    return each(partial(run, believed=believed, plan=plan, book=book, out=out), seeds)
+
+
+__all__ = ["Plan", "Rulebook", "Repeat", "run", "models", "spread_out", "SMALL", "SMALL_BOOK"]

@@ -11,6 +11,11 @@ def cores():
     return CORES or max(1, os.cpu_count() or 1)
 
 
+def threads():
+    """threads for training: all cores, or one if several repeats run at the same time"""
+    return 1 if mp.current_process().daemon else cores()
+
+
 def _quiet():
     import torch
     torch.set_num_threads(1)

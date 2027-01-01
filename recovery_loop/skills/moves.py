@@ -56,12 +56,13 @@ class Hand:
         self.y, self.exact, self.shake, self.each = y, exact, shake, each
         self.last = y.n + int(seconds / DECISION)
         y.p, y.R = y.w.hand_pos(), y.w.hand_R()                     # start from where the hand really is, not from where it was told to be
+        self._p, self._R = y.p.copy(), y.R.copy()                   # what is meant. A trembling hand (shake) is a little beside it
 
     def look(self) -> Reading:
         return self.y.read(self.exact)
 
-    p = property(lambda s: s.y.p.copy())
-    R = property(lambda s: s.y.R.copy())
+    p = property(lambda s: s._p.copy())
+    R = property(lambda s: s._R.copy())
 
     def act(self, p, R, closed):
         """one decision (0.1 s)"""
@@ -70,57 +71,60 @@ class Hand:
             raise OutOfTime
         if y.w.gone():
             raise BulbGone
+        p = np.asarray(p, float).copy()
         if self.shake:
-            y.go(*self.shake.shake(y, np.asarray(p, float), R), closed, wanted=(p, R))
+            p[2] = np.clip(p[2], .012, .55)
+            y.go(*self.shake.shake(y, p, R), closed, wanted=(p, R))
+            self._p, self._R = p, np.asarray(R, float).copy()
         else:
             y.go(p, R, closed)
+            self._p, self._R = y.p.copy(), y.R.copy()
         if self.each:
             self.each(y)
 
     def wait(self, seconds):
         for _ in range(int(round(seconds / DECISION))):
-            self.act(self.y.p, self.y.R, self.y.closed)
+            self.act(self.p, self.R, self.y.closed)
 
     def open(self, seconds=.5):
         if self.look().gap < .074 or self.y.closed:
             for _ in range(int(round(seconds / DECISION))):
-                self.act(self.y.p, self.y.R, False)
+                self.act(self.p, self.R, False)
 
     def close(self, seconds=.5):
         for _ in range(int(round(seconds / DECISION))):
-            self.act(self.y.p, self.y.R, True)
+            self.act(self.p, self.R, True)
 
     def to(self, p, R=None, speed=.25, spin=.3, near=.0015, close=None):
         """p may be a function of the current reading, for something that moves"""
-        y = self.y
-        R = y.R if R is None else R
+        R = self.R if R is None else R
         for _ in range(300):
             goal = p(self.look()) if callable(p) else np.asarray(p, float)
-            self.act(toward(y.p, goal, speed), toward_rot(y.R, R, spin), y.closed if close is None else close)
-            if np.linalg.norm(y.p - goal) < near and np.linalg.norm(unrot(R @ y.R.T)) < .02:
+            self.act(toward(self.p, goal, speed), toward_rot(self.R, R, spin), self.y.closed if close is None else close)
+            if np.linalg.norm(self.p - goal) < near and np.linalg.norm(unrot(R @ self.R.T)) < .02:
                 return
 
     def by(self, dp=(0, 0, 0), lean=(0, 0), turn=0.):
         """one small step: move by dp, lean by (x, y) radians, turn by `turn` radians around the vertical"""
-        self.act(self.y.p + np.asarray(dp, float), rot([-lean[1], lean[0], turn]) @ self.y.R, self.y.closed)
+        self.act(self.p + np.asarray(dp, float), rot([-lean[1], lean[0], turn]) @ self.R, self.y.closed)
 
     def up(self, height=.24, speed=.25):
-        if self.y.p[2] < height:
-            self.to(np.r_[self.y.p[:2], height], speed=speed)
+        if self.p[2] < height:
+            self.to(np.r_[self.p[:2], height], speed=speed)
 
     def turn_to(self, turn, step=.25, tries=40):
         for _ in range(tries):
             left = turn + (self.look().wrist + .7853)           # the wrist joint knows how far it really is turned
             if abs(left) < .03:
                 return
-            self.act(self.y.p, Rz(float(np.clip(left, -step, step))) @ self.y.R, self.y.closed)
+            self.act(self.p, Rz(float(np.clip(left, -step, step))) @ self.R, self.y.closed)
 
     def take(self, turn=0., above=.065, speed=.12):
         r = self.look()
         self.open()
         top = r.grip[2] + above
-        if self.y.p[2] < top:                                   # leave along the hand's own direction first, so the fingers do not push the bulb over
-            self.to(self.y.p - self.y.R[:, 2] * min(top - self.y.p[2], .07), speed=.2)
+        if self.p[2] < top:                                     # leave along the hand's own direction first, so the fingers do not push the bulb over
+            self.to(self.p - self.R[:, 2] * min(top - self.p[2], .07), speed=.2)
         self.up(top)
         self.turn_to(turn)
         lean = np.clip(self.look().axis[:2], -.6, .6)

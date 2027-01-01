@@ -1,0 +1,25 @@
+{
+ "the bulb is at the lamp but does not go in": [
+  "Lift the bulb off the rim and line it up again.",
+  "Stand the fallen bulb up in its holder."
+ ],
+ "the bulb sits crooked in the lamp and does not turn": [
+  "Set the crooked bulb straight in the lamp.",
+  "Stand the fallen bulb up in its holder."
+ ],
+ "the bulb has fallen over": [
+  "Stand the fallen bulb up in its holder."
+ ],
+ "the bulb hangs askew in the fingers": [
+  "Put the askew bulb back in its holder.",
+  "Stand the fallen bulb up in its holder."
+ ],
+ "the robot has lost the bulb": [
+  "Take a new grip on the bulb.",
+  "Stand the fallen bulb up in its holder."
+ ],
+ "the bulb is half screwed in and does not turn further": [
+  "Take a new grip on the bulb.",
+  "Stand the fallen bulb up in its holder."
+ ]
+}

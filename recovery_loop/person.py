@@ -122,8 +122,8 @@ class Person:
 
 
 class Tremble:
-    """A hand is never perfectly steady: smooth random error, up to about 2 mm, 0.7 degrees of lean and 2.5 degrees of turn in
-    the open, and a fifth of that when working close to the bulb or the lamp."""
+    """A hand is never perfectly steady: smooth random error, about 2 mm, 0.7 degrees of lean and 2.5 degrees of turn in
+    the open, and a fifth of that when working close to the bulb, the lamp or the holder."""
     SIZE = np.array([.002, .002, .002, .012, .012, .045])
 
     def __init__(self, r: np.random.Generator, k=1.):
@@ -131,7 +131,8 @@ class Tremble:
 
     def shake(self, y: Try, p, R):
         w = y.w
-        d = np.linalg.norm(w.bulb_pos()[:2] - w.lamp) if w.held() else np.linalg.norm(y.p - w.grip_point())
+        b = w.bulb_pos()
+        d = min(np.linalg.norm(b[:2] - w.lamp), np.linalg.norm(b - [*w.holder, 0])) if w.held() else np.linalg.norm(y.p - w.grip_point())
         self.v = .75 * self.v + np.sqrt(1 - .75 ** 2) * self.r.normal(size=6)
         e = self.v * self.SIZE * self.k * np.clip(d / .06, .2, 1)
         return p + e[:3], rot(e[3:]) @ R

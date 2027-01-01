@@ -27,7 +27,7 @@ from .monitor import UNKNOWN, Rules, Verdict, View, workable
 from .person import Person, Tremble
 from .policy import Pilot, revive
 from .recording import Recording
-from .robot import DECISION, Try
+from .robot import DECISION, DOWN, Try, toward, toward_rot
 from .skills import library, read_plan
 from .skills.moves import BulbGone, Hand, OutOfTime, Stop
 from .twin import robot_world
@@ -216,9 +216,8 @@ class Station:
         w = y.w
         if w.thread != "loose":
             w._let_loose()
-        for _ in range(12):
-            p = y.p + [0, 0, .02] if y.p[2] < .28 else y.p
-            y.go(p, y.R, False)
+        for _ in range(40):                                        # the arm goes back to its normal posture first
+            y.go(toward(y.p, [.48, 0, .30], .3), toward_rot(y.R, DOWN), False)
         w.set_bulb([*w.holder, .001], np.eye(3))
         for _ in range(5):
             y.go(y.p, y.R, False)
