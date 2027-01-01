@@ -1,0 +1,100 @@
+"""See a job: as a film, or live in a window."""
+from __future__ import annotations
+
+import glob
+import os
+import time
+
+import numpy as np
+
+from .loop import Rulebook, Station
+from .world import DT, STEPS, Physics
+
+FPS = 25
+EVERY = int(round(1 / FPS / (DT * STEPS)))           # one picture per so many motor commands
+
+
+class Camera:
+    """called after every motor command. Draws a picture now and then, with one line of text below"""
+
+    def __init__(self, station, path, camera="front", height=720, width=960, text=True):
+        from .picture import Artist, Film
+        self.st, self.camera, self.text, self.k = station, camera, text, 0
+        self.a = Artist(station.w, height, width, shadows=True)
+        self.film = Film(path, FPS, height, width, crf=21)
+
+    def __call__(self, w):
+        self.k += 1
+        if self.k % EVERY == 0:
+            self.film.add(write(self.a.now(self.camera, w), self.st.doing) if self.text else self.a.now(self.camera, w))
+
+    def hold(self, seconds=1.):
+        for _ in range(int(seconds * FPS)):
+            self.film.add(write(self.a.now(self.camera), self.st.doing) if self.text else self.a.now(self.camera))
+
+    def close(self):
+        self.film.close()
+        self.a.close()
+
+
+def write(picture, line):
+    """a line of text at the bottom, and where the pictures come from"""
+    import cv2
+    p = np.ascontiguousarray(picture)
+    h, w = p.shape[:2]
+    for text, y, size in ((line, h - 22, .62), ("Simulated in MuJoCo", 26, .5)):
+        for color, thick in (((255, 255, 255), 4), ((30, 30, 30), 1)):
+            cv2.putText(p, text, (16, y), cv2.FONT_HERSHEY_SIMPLEX, size * h / 720, color, thick, cv2.LINE_AA)
+    return p
+
+
+class Window:
+    """a live window, in real time"""
+
+    def __init__(self, w):
+        import mujoco.viewer
+        self.v, self.t = mujoco.viewer.launch_passive(w.m, w.d, show_left_ui=False, show_right_ui=False), time.time()
+        self.v.cam.azimuth, self.v.cam.elevation, self.v.cam.distance, self.v.cam.lookat[:] = 150, -20, 1.3, [.45, 0, .15]
+
+    def __call__(self, w):
+        self.v.sync()
+        self.t += DT * STEPS
+        time.sleep(max(0., self.t - time.time()))
+        self.t = max(self.t, time.time() - .2)
+
+    def close(self):
+        self.v.close()
+
+
+def watch(a):
+    import torch
+
+    from .campaign import models
+    from .cli import newest
+    from .twin import robot_world
+    folder = newest(a.run)
+    n = a.repeat if a.repeat is not None else min(int(d.rsplit("_", 1)[1]) for d in glob.glob(os.path.join(folder, "repeat_*")))
+    S = torch.load(os.path.join(folder, f"repeat_{n}", "state.pt"), weights_only=False)
+    M = models(folder, n)
+    if a.who not in M:
+        raise SystemExit("--who must be one of:\n  " + "\n  ".join(M))
+    brains = M[a.who]
+    brains.person = a.person
+    if a.eyes:
+        from .agent import OpenAI
+        from .eyes import Eyes
+        from .skills import read_plan
+        brains.monitor = Eyes(OpenAI(a.eyes, a.url or "http://localhost:11434/v1"), read_plan())
+    w = robot_world(Physics(**S["result"]["believed"]))
+    st = Station(w, brains, Rulebook() if a.person else Rulebook(patience=99), keep=False)
+    st.tell = lambda e: print(f"{e['t']:6.1f} s  {e['what']}" + "".join(f", {k}: {e[k]}" for k in ("reason", "instruction", "by") if e.get(k)), flush=True)
+    st.see = Window(w) if a.live else Camera(st, a.out, a.camera)
+    r = np.random.default_rng(a.seed)
+    j = st.work(a.seed, knock_at=None if a.calm else int(r.integers(5, 200)), r=r, limit=1800)
+    print(f"{'done' if j.done else 'not done'} after {j.seconds:.0f} s" + (f", {j.person_seconds:.0f} s of them by the person" if j.person_seconds else ""))
+    if not a.live:
+        st.see.hold()
+        print(f"film: {a.out}")
+    if a.eyes:
+        print(f"the monitor answered {len(brains.monitor.calls)} questions, {brains.monitor.seconds():.1f} s each")
+    st.see.close()

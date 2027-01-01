@@ -1,7 +1,79 @@
 # recovery-loop
 
-A robot learns a job, gets stuck, is shown the way out, and learns from that. Then it goes round again.
+A robot learns a job. It gets stuck. It learns the way out, tries again, and every time something new goes wrong, that becomes a new lesson.
 
-This is a small, laptop-size version of the loop in NVIDIA's Recova paper (arXiv 2610.01178), built on a simulated robot arm that screws a light bulb into a lamp.
+This is a small version of the loop in NVIDIA's [Recova paper](https://arxiv.org/abs/2610.01178), made to run on a laptop. A simulated robot arm screws a light bulb into a lamp. Somebody bumps into the arm, the bulb falls over, hangs askew, jams in the thread. Two small neural networks deal with it: one does the job, the other one only knows ways out.
 
-Work in progress. The first full version is being built right now.
+**Everything here is simulated.** A second simulation with different physics plays the part of the real robot. See [what is the same as in the paper and what is different](docs/SAME_AND_DIFFERENT.md).
+
+<!-- film -->
+
+## Try it
+
+Linux, macOS or Windows, Python 3.10 or newer. No graphics card needed.
+
+```bash
+git clone https://github.com/fibonacci35813/recovery-loop
+cd recovery-loop
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[data]"
+
+recovery-loop doctor      # does this computer have what it needs?
+recovery-loop quick       # the whole loop in small, about 10 minutes
+recovery-loop watch       # a film of one job, in runs/job.mp4   (--live: in a window)
+```
+
+The full experiment, about an hour per repeat, one repeat per processor core at a time. Stop it whenever you like, the same command goes on from there:
+
+```bash
+recovery-loop run --repeats 6
+```
+
+## How the loop goes round
+
+1. **Copy.** Three test movements are recorded on the "robot". The copy of the robot (the *twin*) is changed until it moves in the same way. `fit.py`
+2. **Fail on purpose.** The first model works in the twin and gets knocked. Every moment in which it gets stuck is kept. `explore.py`
+3. **Find ways out.** For every kind of trouble a language model writes a small program, sees how it did, and improves it. The programs make recordings, and the recovery model learns from those. `agent.py`, `discover.py`, `skills/`, `collect.py`
+4. **Work.** Four robot stations work at the same time. A monitor watches. When something is wrong, the recovery model gets one chance. If that fails, a person shows the way out. `monitor.py`, `loop.py`
+5. **Learn.** Everything that went well goes into the next training, sorted by what it teaches. Then back to step 4. `policy.py`, `campaign.py`
+
+## What came out
+
+<!-- results -->
+
+How it was measured, and the pass marks that were fixed before: [docs/PASS_MARKS.md](docs/PASS_MARKS.md)
+
+## Use your own
+
+| you want to | do this |
+|---|---|
+| let another language model write the ways out | `recovery-loop skills --brain openai --model qwen3-coder` (Ollama on your computer), `--brain anthropic`, or `--brain files`: it writes the question into a text file, you paste it into any chat and save the answer |
+| let a vision-language model be the monitor | `recovery-loop watch --eyes qwen3-vl:4b` |
+| train a large robot model on the recordings | `recovery-loop export` writes LeRobot datasets with two cameras, see [docs/DATA.md](docs/DATA.md) |
+| fit the twin to another "robot" | change `ROBOT_WORLD` in `twin.py`, then `recovery-loop fit` |
+| add your own way out | put a file with `INSTRUCTION` and `way_out(h)` into `recovery_loop/skills/found/` and name it in `plan.json` there |
+
+## Files
+
+```
+recovery_loop/
+  world.py      the table, the arm, the bulb and the lamp (MuJoCo)
+  robot.py      one decision, what the robot sees and feels
+  twin.py       the "robot world" and our copy of it
+  fit.py        makes the copy match
+  person.py     the stand-in person
+  monitor.py    what is wrong? (rules)          eyes.py   the same with a vision-language model
+  agent.py      a language model writes programs
+  skills/       moves.py: what programs may use. known/: the ways out that came with the project
+  policy.py     the two small networks
+  loop.py       stations, monitor, models, person: one round
+  campaign.py   one complete repeat             exam.py, scores.py   tests and tables
+  export.py     LeRobot datasets                watch.py  films
+tests/          pytest
+docs/           how it was done, results, data
+```
+
+## Thanks
+
+The idea of the loop is from the Recova authors. The arm is the Franka Panda model of [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie) (Apache 2.0, its licence is in the folder). The physics is [MuJoCo](https://mujoco.org).
+The code and the recovery programs were written with Claude.

@@ -19,14 +19,17 @@ With a screen it also works with  export MUJOCO_GL=glfw"""
 
 
 class Artist:
-    def __init__(self, world=None, height=256, width=256):
+    def __init__(self, world=None, height=256, width=256, shadows=False):
+        """shadows look nicer, but without a graphics card they cost ten times the drawing time"""
         from .world import World
         self.w = world or World()
+        q = self.w.m.vis.quality
+        q.shadowsize, q.offsamples = (2048, 4) if shadows else (1, 0)
         try:
             self.ren = mj.Renderer(self.w.m, height, width)
         except Exception as e:
             raise RuntimeError(NO_PICTURES.format(str(e)[:120])) from None
-        self.ren.scene.flags[mj.mjtRndFlag.mjRND_SHADOW] = 1
+        self.ren.scene.flags[mj.mjtRndFlag.mjRND_SHADOW] = int(shadows)
 
     def now(self, camera="front", world=None) -> np.ndarray:
         """the scene as it is at this moment"""

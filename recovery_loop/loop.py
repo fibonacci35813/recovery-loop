@@ -70,8 +70,12 @@ class Job:
     events: list = field(default_factory=list)
     recordings: list = field(default_factory=list)
 
+    tell: object = field(default=None, repr=False)      # called with every event, for watching
+
     def note(self, y, what, **k):
         self.events.append(dict(t=round(y.n * DECISION, 1), what=what, **k))
+        if self.tell:
+            self.tell(self.events[-1])
 
 
 class Station:
@@ -83,12 +87,15 @@ class Station:
         self.rec = Pilot(revive(brains.recovery), UNKNOWN) if brains.recovery else None
         self.programs = library()
         self.monitor = brains.monitor or Rules(read_plan())
+        self.look = getattr(self.monitor, "look", None) or book.look      # a large model needs more time, so it looks less often
+        self.see, self.tell, self.doing = None, None, ""                  # for films: what is going on, in words
 
     # ---------------------------------------------------------------- one job
     def work(self, seed=None, moment=None, limit=1800, knock_at=None, r=None) -> Job:
         """limit: the whole job may take this many decisions. knock_at: decision at which the arm gets bumped"""
         y = Try(self.w, seed, moment)
-        j = Job(seed if seed is not None else moment.get("seed", -1))
+        self.w.on_step = self.see
+        j = Job(seed if seed is not None else moment.get("seed", -1), tell=self.tell)
         self.hand = Tremble(np.random.default_rng((seed or 0) + 5))
         stuck, tried = 0, {}
         while not y.done and y.n < limit and not y.w.gone():
@@ -113,6 +120,7 @@ class Station:
     def _attempt(self, y, j, limit, knock_at, r, tried):
         """The task model works until the job is done or cannot go on (None), or until somebody has to step in (the verdict)."""
         parts = [self._record(y, "success", JOB, "model")]
+        self.doing = f"Task model: {JOB}"
         v = View(y)
         self.task.fresh()
         y.best, y.best_at, start = y.progress(), y.n, y.n
@@ -120,13 +128,15 @@ class Station:
         while y.n - start < self.book.attempt and y.n < limit and not y.w.gone():
             if y.n == knock_at:                                    # nobody should learn to knock, so the recording is cut here
                 self._finish(y, parts)
+                self.doing = "Somebody bumps into the arm"
                 knock(y, r)
                 j.note(y, "knocked")
+                self.doing = f"Task model: {JOB}"
                 parts.append(self._record(y, "success", JOB, "model"))
                 self.task.fresh()
             y.go(*self.task.next(y))
             v.update(y)
-            if y.n % self.book.look == 0 or y.done:
+            if y.n % self.look == 0 or (y.done and self.look == self.book.look):
                 if self.monitor.done(v):
                     self._finish(y, parts)
                     j.recordings += [p for p in parts if p and len(p) > 2]
@@ -163,6 +173,7 @@ class Station:
     def _by_model(self, y, j, z, reason):
         log = self._record(y, "auto", z, "model", reason)
         self.rec.tell(z)
+        self.doing = f"Recovery model: {z}"
         v, good = View(y), False
         y.p, y.R = y.w.hand_pos(), y.w.hand_R()
         for k in range(1, self.book.way_out + 1):
@@ -170,7 +181,7 @@ class Station:
             v.update(y)
             if y.w.gone():
                 break
-            if (k % self.book.look == 0 and k >= 10) and self.monitor.restored(v, z):
+            if (k % self.look == 0 and k >= 10) and self.monitor.restored(v, z):
                 good = True
                 break
         self._close(y, log, j, good, z, "recovery model")
@@ -178,6 +189,7 @@ class Station:
 
     def _by_program(self, y, j, z, reason):
         log = self._record(y, "auto", z, "program", reason)
+        self.doing = f"Program: {z}"
         try:
             self.programs[z].way_out(Hand(y, self.book.way_out * DECISION))
         except (OutOfTime, BulbGone):
@@ -197,7 +209,8 @@ class Station:
         for w in again[:3]:
             if y.w.gone() or w not in self.programs:
                 continue
-            log = self._record(y, "recover", z if w == z else w, "person", reason)
+            log = self._record(y, "recover", w, "person", reason)
+            self.doing = f"Person: {w}"
             try:
                 self.programs[w].way_out(Hand(y, 30., exact=True, shake=self.hand))
             except (OutOfTime, BulbGone, Stop):
@@ -225,6 +238,7 @@ class Station:
     def _person_finishes(self, y, j):
         """the person does the whole rest of the job"""
         t0, who = y.n, Person(y)
+        self.doing = f"Person: {JOB}"
         if y.w.lean() > .6 and not y.w.held():
             self._by_person(y, j, "Stand the fallen bulb up in its holder.", "the bulb has fallen over")
         log = self._record(y, "expand", JOB, "person")
@@ -232,7 +246,7 @@ class Station:
         while not y.done and y.n - t0 < 900 and y.idle < 200 and not y.w.gone():
             p, R, closed = who.next()
             y.go(*self.hand.shake(y, p, R), closed, wanted=(p, R))
-        self._close(y, log, j, y.done, JOB, "person")
+        self._close(y, log, j, y.done, JOB, "person", ("the person finished the job", "the person could not finish the job"))
         if not y.done and not y.w.gone():
             self._reset_by_hand(y)
         j.person_seconds += (y.n - t0) * DECISION
@@ -242,9 +256,9 @@ class Station:
         y.log = Recording(source=source, instruction=instruction, by=by, reason=reason, **self.tag) if self.keep else None
         return y.log
 
-    def _close(self, y, log, j, good, z, who):
+    def _close(self, y, log, j, good, z, who, words=("way out worked", "way out failed")):
         y.log = None
-        j.note(y, "way out worked" if good else "way out failed", instruction=z, by=who)
+        j.note(y, words[0] if good else words[1], instruction=z, by=who)
         if log is not None and len(log) > 2:
             log.close(y)
             if not good:

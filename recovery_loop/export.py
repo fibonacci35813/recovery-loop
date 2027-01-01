@@ -53,7 +53,7 @@ def picture_numbers(P) -> dict:
     return {k: (v if k == "count" else v.reshape(3, 1, 1)) for k, v in numbers(x, len(P)).items()}
 
 
-def export(recs, folder, cameras=("front", "wrist"), size=256, robot="franka_panda_mujoco", log=print):
+def export(recs, folder, cameras=("front", "wrist"), size=256, robot="franka_panda_mujoco", shadows=False, log=print):
     """recs: a list of recordings. folder: where the dataset goes (an old one there is replaced)"""
     import pyarrow as pa
     import pyarrow.parquet as pq
@@ -68,7 +68,7 @@ def export(recs, folder, cameras=("front", "wrist"), size=256, robot="franka_pan
     artist, films = None, {}
     if cameras:
         from .picture import Artist, Film
-        artist = Artist(height=size, width=size)
+        artist = Artist(height=size, width=size, shadows=shadows)
         films = {c: Film(os.path.join(folder, f"videos/observation.images.{c}/chunk-000/file-000.mp4"), FPS, size, size, crf=23, gop=2) for c in cameras}
     writer, rows, everything, pics, at = None, [], [], {c: [] for c in cameras}, 0
     data_path = os.path.join(folder, "data/chunk-000/file-000.parquet")

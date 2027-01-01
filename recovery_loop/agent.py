@@ -184,8 +184,9 @@ def who(kind, model=None, url=None, folder="runs/agent"):
 
 
 # ---------------------------------------------------------------- the loop
-def write_skill(reason, develop, check_on, brain, out, model=None, attempts=5, enough=.8, physics=None, log=print):
-    """develop: moments to work on. check_on: moments kept back. out: folder for the program and the log of all attempts."""
+def write_skill(reason, develop, check_on, brain, out, model=None, attempts=5, enough=.6, goal=.95, physics=None, log=print):
+    """develop: moments to work on. check_on: moments kept back. out: folder for the program and the log of all attempts.
+    goal: good enough to stop improving. enough: good enough to be kept after the last attempt"""
     os.makedirs(out, exist_ok=True)
     system = RULES.format(reason=reason, seconds=try_skill.TIME, moves=moves.__doc__.strip())
     from .robot import Try
@@ -198,7 +199,12 @@ def write_skill(reason, develop, check_on, brain, out, model=None, attempts=5, e
     user = FIRST.format(n=len(develop), moments="\n".join(shown))
     best, history = None, []
     for k in range(1, attempts + 1):
-        code = code_in(brain.ask(system, user))
+        try:
+            code = code_in(brain.ask(system, user))
+        except TimeoutError:
+            if best is None:
+                raise
+            break                                                   # nobody has a better idea: the best one so far counts
         path = os.path.join(out, f"attempt_{k}.py")
         try:
             check(code)
@@ -214,7 +220,7 @@ def write_skill(reason, develop, check_on, brain, out, model=None, attempts=5, e
         history.append(dict(attempt=k, result=line, share=good))
         if best is None or good > best[1]:
             best = (k, good, code)
-        if good >= enough and k > 1 or good >= .95:
+        if good >= goal:
             break
         user = AGAIN.format(k=k, summary=line, details=details, code=code)
     k, good, code = best

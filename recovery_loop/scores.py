@@ -82,21 +82,30 @@ def marks(R):
     return out, n
 
 
+def text(x, digits=0) -> str:
+    """mean and range, or just the number if there is only one repeat"""
+    m, h = x
+    return f"{m:.{digits}f}" + ("" if h != h else f" ± {h:.{digits}f}")
+
+
 def markdown(R) -> str:
     T = table(R)
     n = {t: sum(x["test"] == t for x in R[0]["exam"][FIRST]) for t in TESTS}
-    L = [f"{len(R)} independent repeats. Numbers are percent of jobs finished without any help, +- is the 95 % range of the mean over the repeats.", "",
+    L = ["One repeat only, so there are no ranges, and the pass marks are not checked. Numbers are percent of jobs finished without any help." if len(R) < 2 else
+         f"{len(R)} independent repeats. Numbers are percent of jobs finished without any help, ± is the 95 % range of the mean over the repeats.", "",
          f"| who | everyday: one knock ({n['everyday']} jobs per repeat) | stuck starts ({n['stuck']}) | calm ({n['calm']}) |", "|---|---|---|---|"]
     for w, row in T.items():
-        L.append(f"| {w} | " + " | ".join("{:.0f} ± {:.0f}".format(*spread(row[t])) for t in TESTS) + " |")
+        L.append(f"| {w} | " + " | ".join(text(spread(row[t])) for t in TESTS) + " |")
     L += ["", "| round | done without the person | done at once, never stuck | person needed | seconds of the person per job | ways out by the recovery model that worked |", "|---|---|---|---|---|---|"]
     for r in rounds(R):
-        L.append("| {} | {:.0f} ± {:.0f} % | {:.0f} ± {:.0f} % | {:.0f} ± {:.0f} % | {:.1f} ± {:.1f} | {} of {} |".format(
-            r["round"], *r["done_without_person"], *r["done_at_once"], *r["person_needed"], *r["person_seconds_per_job"], r["ways_out_by_model_worked"], r["ways_out_by_model"]))
+        L.append(f"| {r['round']} | {text(r['done_without_person'])} % | {text(r['done_at_once'])} % | {text(r['person_needed'])} % | {text(r['person_seconds_per_job'], 1)} | "
+                 f"{r['ways_out_by_model_worked']} of {r['ways_out_by_model']} |")
+    if len(R) < 2:
+        return "\n".join(L) + "\n"
     M, _ = marks(R)
     L += ["", "| pass mark (fixed before the scored repeats) | needed | result | passed? |", "|---|---|---|---|"]
     for m in M:
-        L.append(f"| {m['mark']} | {m['rule']} | {m['value']}" + (f" ± {m['half']}" if m["half"] is not None else "") + f" | {'yes' if m['passed'] else 'NO'} |")
+        L.append(f"| {m['mark']} | {m['rule']} | {m['value']}" + (f" ± {m['half']}" if m["half"] is not None else "") + f" | {'yes' if m['passed'] else '**no**'} |")
     return "\n".join(L) + "\n"
 
 
@@ -108,7 +117,7 @@ def save(folder, out=None):
     out = out or folder
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "scores.json"), "w") as f:
-        json.dump(dict(repeats=len(R), exam=T, rounds=rounds(R), marks=marks(R)[0],
+        json.dump(dict(repeats=len(R), exam=T, rounds=rounds(R), marks=marks(R)[0] if len(R) > 1 else None,
                        gaps={w: {t: gap(T, OURS, w, t) for t in TESTS} for w in T if w != OURS}), f, indent=1)
     with open(os.path.join(out, "scores.md"), "w") as f:
         f.write(markdown(R))

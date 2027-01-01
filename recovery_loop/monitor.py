@@ -35,7 +35,8 @@ class View:
         return self
 
     def update(self, y: Try):
-        r = self.now = y.read()
+        r, self.y = y.read(), y
+        self.now = r
         self.t += DECISION
         self.closed = y.closed
         stage = self.stage()

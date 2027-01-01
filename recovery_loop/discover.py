@@ -41,7 +41,7 @@ def score(R):
                 seconds=round(float(np.mean([r["seconds"] for r in R])), 1), lost_work=round(float(np.mean([r["lost_work"] for r in R])), 2)) if R else {}
 
 
-def discover(model, seeds, brain=None, physics=None, out="runs/skills", least=8, enough=.75, attempts=5, folder=None, log=print, results=None):
+def discover(model, seeds, brain=None, physics=None, out="runs/skills", least=6, enough=.6, attempts=5, folder=None, log=print, results=None):
     """Writes plan.json (kind of trouble -> ways out, best first) and returns the full table with scores on moments kept back."""
     os.makedirs(out, exist_ok=True)
     folder = folder or agent.found_folder()
@@ -61,7 +61,10 @@ def discover(model, seeds, brain=None, physics=None, out="runs/skills", least=8,
             R = try_skill.test(s.file, develop, model=model)
             tested.append(measured(s, R))
         good_ones = [t for t in tested if t[1] >= enough]
-        if brain is not None and not any(t[1] >= REUSE and t[2] < KEEPS for t in good_ones):
+        known = [t for t in good_ones if t[1] >= REUSE and t[2] < KEEPS]
+        if known:
+            log(f"'{reason}' ({len(M)} times): already solved by \"{max(known, key=lambda t: t[1])[0].instruction}\" ({100 * max(t[1] for t in known):.0f}% of {len(develop)})")
+        elif brain is not None:
             log(f"'{reason}' ({len(M)} times): no known way out that works and keeps the work done so far. Asking for a new one")
             b = brain(short(reason)) if callable(brain) else brain
             res, path = agent.write_skill(reason, develop, M[cut:], b, os.path.join(out, short(reason)), model=model, attempts=attempts, enough=enough, log=log)
