@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "recovery-loop"
+version = "0.1.0"
+description = "Find a robot's own failures in simulation, record the way out, retrain, repeat. A laptop-size take on the Recova loop."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["mujoco>=3.2", "numpy>=1.26", "torch>=2.2"]
+
+[project.optional-dependencies]
+data = ["pyarrow>=15", "imageio-ffmpeg>=0.5", "opencv-python-headless>=4.8"]
+test = ["pytest>=7"]
+gym = ["gymnasium>=0.29"]
+
+[project.scripts]
+recovery-loop = "recovery_loop.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["recovery_loop*"]
+
+[tool.setuptools.package-data]
+recovery_loop = ["assets/**/*"]
