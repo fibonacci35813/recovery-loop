@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+env/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+# everything a run makes. Only small score files are committed, on purpose, from results/
+runs/
+*.log
+.DS_Store
