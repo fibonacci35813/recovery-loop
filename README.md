@@ -12,7 +12,7 @@ This is a small version of the loop in NVIDIA's [Recova paper](https://arxiv.org
 
 ## Try it
 
-Python 3.10 or newer. No graphics card needed. The download is large (PyTorch, 1 to 3 GB). Made on Linux, and the small tests also run on Windows and macOS after every change.
+Python 3.10 or newer. No graphics card needed. It needs about 6 GB of disk space on Linux, nearly all of it for PyTorch. Made on Linux, and the small tests also run on Windows and macOS after every change.
 
 ```bash
 git clone https://github.com/fibonacci35813/recovery-loop

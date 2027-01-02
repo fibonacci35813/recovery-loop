@@ -105,7 +105,7 @@ The first models and the first recovery models are those of repeats 10 to 13. Al
 
 **Now the rounds bring something.** The same calculation for the first experiment gives 1.1 ± 12.4 points. But this does not show which of the three changes did it, because all three came at once.
 
-**The homework did what it was meant to do, and not more.** Most failed tries were about fallen bulbs, so most of the homework was about them as well. Here is how often the first try of the recovery model worked in the tests, before and after the rounds:
+**The homework helped where it hurt most, but not everywhere.** The largest part of it was about fallen bulbs (1,018 of the 2,435 recordings), and the recovery model stands them up much more often now. Setting the crooked bulb straight got 811 recordings and did not improve. Here is how often the first try of the recovery model worked in the tests, before and after the rounds:
 
 | first try | first experiment | second experiment |
 |---|---|---|
@@ -121,12 +121,10 @@ The first models and the first recovery models are those of repeats 10 to 13. Al
 ## What we would try next
 
 - Let the program help on the robot before the person is called. In the tests the programs solve 95 % of the stuck starts.
-- Give every way out its share of the homework, so that the recovery model does not get worse at one thing while it learns another.
+- Find out why setting the crooked bulb straight does not get better with more recordings, and why lifting the bulb off the rim gets worse during the rounds.
 - Train several networks and take the mean of their plans. A lot of luck is in every single training.
 
-# Limits
-
-## What these numbers do not say
+# What these numbers do not say
 
 - Nothing about a real robot. The twin and the "robot" are both MuJoCo, and the gap between them is one that we chose.
 - Four repeats are few. Single trainings differ a lot: the rival with only normal jobs finished 3 of 20 undisturbed jobs in repeat 12 and 20 of 20 in repeat 13.
