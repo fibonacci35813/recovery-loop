@@ -1,0 +1,65 @@
+# Results
+
+Four complete repeats (numbers 10 to 13) from the morning of 2 January 2027. Each one made its own recordings, trained its own models and had its own tests. Six were planned, the time was enough for four.
+All numbers: [results/scores.md](../results/scores.md) and [results/scores.json](../results/scores.json). What counted as passed was fixed before: [PASS_MARKS.md](PASS_MARKS.md).
+
+**Everything is simulated.** "Robot" means the second simulation with the different physics.
+
+## The tests
+
+Percent of jobs that end with a lit lamp. Nobody helps. ± is the 95 % range of the mean over the four repeats.
+
+| who works | normal jobs, one knock | stuck starts | normal jobs, no knock |
+|---|---|---|---|
+| first model (20 minutes of normal jobs) | 61 ± 13 | 22 ± 13 | 71 ± 22 |
+| first model + programs | **98 ± 5** | **95 ± 7** | **100 ± 0** |
+| first model + recovery model that knows only the twin | 82 ± 13 | 64 ± 25 | 89 ± 4 |
+| task model after the rounds, alone | 71 ± 5 | 39 ± 20 | 85 ± 18 |
+| **full system**: task model + recovery model after the rounds | 80 ± 10 | 69 ± 18 | 95 ± 0 |
+| full system, and the program if the recovery model fails | 89 ± 7 | 85 ± 13 | 95 ± 11 |
+| rival: all the same recordings in one model, no monitor | 72 ± 27 | 52 ± 18 | 91 ± 18 |
+| rival: the same number of minutes (160 to 171), but only normal jobs | 74 ± 16 | 42 ± 16 | 68 ± 59 |
+
+![chart](pictures/results.png)
+
+## The pass marks
+
+| | needed | result | |
+|---|---|---|---|
+| 1. The full system finishes more normal jobs than the first model | 15 points more, range above zero | 19.4 ± 8.8 more | passed |
+| 2. The person has to help less | in round 4 at most half as often as in round 1 | 22 % of the jobs in round 1, 22 % in round 4 | **missed** |
+| 3. On stuck starts it beats the same minutes of normal jobs | 10 points more, range above zero | 26.7 ± 17.3 more | passed |
+| 4. Nothing is lost when nobody disturbs | at most 3 points worse | 23.8 ± 21.9 better | passed |
+
+## What that means
+
+**The ways out from the twin do the work.** With the first model alone 61 % of the normal jobs are finished. Put a recovery model next to it that has only seen programs in the twin, and it is 82 %. Apart from the three test movements for the twin, the robot had not recorded anything for that.
+
+**Ways out teach something that more normal jobs do not teach.** Same number of minutes, only normal jobs: 42 % of the stuck starts. Full system: 69 %.
+
+**Two models with a monitor beat one model, at least when the robot is stuck.** Same recordings in one network: 52 against 69 % (a gap of 17.5 ± 9.1 points, in all four repeats). In normal jobs the gap is 8 ± 18 points, so that is open.
+
+**The programs are still better than the model that learned from them.** 98 against 80 %. Whoever only wants this robot to work should keep the programs and the monitor and leave out everything else.
+
+**The rounds on the robot did not do what they are meant to do.** Mark 1 is passed, but the full system after four rounds (80 %) is not better than the first model with the recovery model from the twin (82 %). The gain was there before the first round.
+
+## Round by round
+
+| round | finished without the person | person had to help | seconds of the person per job | tries of the recovery model that worked |
+|---|---|---|---|---|
+| 1 | 78 ± 15 % | 22 ± 15 % | 9.7 | 44 of 81 |
+| 2 | 76 ± 14 % | 24 ± 14 % | 14.8 | 40 of 90 |
+| 3 | 73 ± 16 % | 27 ± 16 % | 12.6 | 32 of 83 |
+| 4 | 78 ± 9 % | 22 ± 9 % | 12.7 | 45 of 88 |
+
+![chart](pictures/rounds.png)
+
+<!-- why -->
+
+## What these numbers do not say
+
+- Nothing about a real robot. The twin and the "robot" are both MuJoCo, and the gap between them is one that we chose.
+- Four repeats are few. Single trainings differ a lot: the rival with only normal jobs finished 3 of 20 undisturbed jobs in repeat 12 and 20 of 20 in repeat 13.
+- The stand-in person is a script with perfect eyes. The seconds of help are what the script needs, not what a person would need.
+- The monitor is a set of rules that knows the true positions. With a camera and a vision-language model it will be worse.
+- One job, one bulb, one table.

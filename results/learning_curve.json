@@ -1,0 +1,294 @@
+{
+ "pool": 1957,
+ "tests": 120,
+ "points": [
+  {
+   "recordings": "programs",
+   "seed": null,
+   "minutes": null,
+   "worked": 85.0,
+   "by_trouble": {
+    "the bulb is at the lamp but does not go in": [
+     21,
+     21
+    ],
+    "the bulb sits crooked in the lamp and does not turn": [
+     17,
+     26
+    ],
+    "the bulb has fallen over": [
+     29,
+     29
+    ],
+    "the bulb hangs askew in the fingers": [
+     6,
+     10
+    ],
+    "the robot has lost the bulb": [
+     27,
+     32
+    ],
+    "the bulb is half screwed in and does not turn further": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "recordings": 100,
+   "seed": 0,
+   "minutes": 12.7,
+   "worked": 50.0,
+   "by_trouble": {
+    "the bulb is at the lamp but does not go in": [
+     18,
+     21
+    ],
+    "the bulb sits crooked in the lamp and does not turn": [
+     10,
+     26
+    ],
+    "the bulb has fallen over": [
+     3,
+     29
+    ],
+    "the bulb hangs askew in the fingers": [
+     2,
+     10
+    ],
+    "the robot has lost the bulb": [
+     25,
+     32
+    ],
+    "the bulb is half screwed in and does not turn further": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "recordings": 200,
+   "seed": 0,
+   "minutes": 27.7,
+   "worked": 57.5,
+   "by_trouble": {
+    "the bulb is at the lamp but does not go in": [
+     19,
+     21
+    ],
+    "the bulb sits crooked in the lamp and does not turn": [
+     11,
+     26
+    ],
+    "the bulb has fallen over": [
+     8,
+     29
+    ],
+    "the bulb hangs askew in the fingers": [
+     4,
+     10
+    ],
+    "the robot has lost the bulb": [
+     25,
+     32
+    ],
+    "the bulb is half screwed in and does not turn further": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "recordings": 400,
+   "seed": 0,
+   "minutes": 52.6,
+   "worked": 66.7,
+   "by_trouble": {
+    "the bulb is at the lamp but does not go in": [
+     19,
+     21
+    ],
+    "the bulb sits crooked in the lamp and does not turn": [
+     14,
+     26
+    ],
+    "the bulb has fallen over": [
+     16,
+     29
+    ],
+    "the bulb hangs askew in the fingers": [
+     5,
+     10
+    ],
+    "the robot has lost the bulb": [
+     24,
+     32
+    ],
+    "the bulb is half screwed in and does not turn further": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "recordings": 800,
+   "seed": 0,
+   "minutes": 105.3,
+   "worked": 74.2,
+   "by_trouble": {
+    "the bulb is at the lamp but does not go in": [
+     21,
+     21
+    ],
+    "the bulb sits crooked in the lamp and does not turn": [
+     16,
+     26
+    ],
+    "the bulb has fallen over": [
+     20,
+     29
+    ],
+    "the bulb hangs askew in the fingers": [
+     5,
+     10
+    ],
+    "the robot has lost the bulb": [
+     25,
+     32
+    ],
+    "the bulb is half screwed in and does not turn further": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "recordings": 1957,
+   "seed": 0,
+   "minutes": 251.3,
+   "worked": 74.2,
+   "by_trouble": {
+    "the bulb is at the lamp but does not go in": [
+     20,
+     21
+    ],
+    "the bulb sits crooked in the lamp and does not turn": [
+     15,
+     26
+    ],
+    "the bulb has fallen over": [
+     20,
+     29
+    ],
+    "the bulb hangs askew in the fingers": [
+     5,
+     10
+    ],
+    "the robot has lost the bulb": [
+     27,
+     32
+    ],
+    "the bulb is half screwed in and does not turn further": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "recordings": 100,
+   "seed": 1,
+   "minutes": 13.6,
+   "worked": 44.2,
+   "by_trouble": {
+    "the bulb is at the lamp but does not go in": [
+     15,
+     21
+    ],
+    "the bulb sits crooked in the lamp and does not turn": [
+     6,
+     26
+    ],
+    "the bulb has fallen over": [
+     3,
+     29
+    ],
+    "the bulb hangs askew in the fingers": [
+     2,
+     10
+    ],
+    "the robot has lost the bulb": [
+     25,
+     32
+    ],
+    "the bulb is half screwed in and does not turn further": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "recordings": 200,
+   "seed": 1,
+   "minutes": 26.6,
+   "worked": 57.5,
+   "by_trouble": {
+    "the bulb is at the lamp but does not go in": [
+     19,
+     21
+    ],
+    "the bulb sits crooked in the lamp and does not turn": [
+     10,
+     26
+    ],
+    "the bulb has fallen over": [
+     9,
+     29
+    ],
+    "the bulb hangs askew in the fingers": [
+     3,
+     10
+    ],
+    "the robot has lost the bulb": [
+     26,
+     32
+    ],
+    "the bulb is half screwed in and does not turn further": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "recordings": 400,
+   "seed": 1,
+   "minutes": 53.1,
+   "worked": 64.2,
+   "by_trouble": {
+    "the bulb is at the lamp but does not go in": [
+     20,
+     21
+    ],
+    "the bulb sits crooked in the lamp and does not turn": [
+     13,
+     26
+    ],
+    "the bulb has fallen over": [
+     13,
+     29
+    ],
+    "the bulb hangs askew in the fingers": [
+     3,
+     10
+    ],
+    "the robot has lost the bulb": [
+     26,
+     32
+    ],
+    "the bulb is half screwed in and does not turn further": [
+     2,
+     2
+    ]
+   }
+  }
+ ]
+}

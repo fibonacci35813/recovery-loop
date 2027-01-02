@@ -25,10 +25,10 @@ recovery-loop watch       # the job from the film above, with the trained models
 recovery-loop quick       # the whole loop in small, about 10 minutes
 ```
 
-The full experiment, about an hour per repeat, one repeat per processor core at a time. Stop it whenever you like, the same command goes on from there:
+The full experiment, about an hour and a half per repeat, one repeat per processor core at a time. Stop it whenever you like, the same command goes on from there:
 
 ```bash
-recovery-loop run --repeats 6
+recovery-loop run --repeats 4
 ```
 
 ## How the loop goes round
@@ -41,9 +41,31 @@ recovery-loop run --repeats 6
 
 ## What came out
 
-<!-- results -->
+![Bar chart: percent of jobs finished without help by seven systems, on normal jobs with a knock and on stuck starts](docs/pictures/results.png)
 
-How it was measured, and the pass marks that were fixed before: [docs/PASS_MARKS.md](docs/PASS_MARKS.md)
+Four complete repeats, each with its own recordings, trainings and tests. In the tests nobody helps.
+
+**What works**
+
+- **Ways out written by a language model.** Four short programs, written in the twin, get the robot out of 95 % of the stuck starts in the other world.
+- **Practice in the twin.** A recovery model that has only seen recordings of those programs lifts the normal jobs from 61 to 82 % and the stuck starts from 22 to 64 %.
+- **Ways out teach something that more normal jobs do not teach.** The same number of minutes of normal jobs: 42 % of the stuck starts. Full system: 69 %.
+
+**What does not work yet**
+
+- **The four rounds on the robot brought almost nothing.** The person had to help in 22 % of the jobs in the first round, and in 22 % in the last one.
+- **The recovery model stays behind the programs it learned from**, 80 against 98 % of the normal jobs. Whoever only wants this robot to work should keep the programs.
+
+| pass mark, fixed before | result | |
+|---|---|---|
+| 15 points more normal jobs than the first model | 19.4 ± 8.8 more | passed |
+| in the last round the person helps at most half as often as in the first | equally often | **missed** |
+| 10 points more stuck starts than with the same minutes of normal jobs | 26.7 ± 17.3 more | passed |
+| at most 3 points worse when nobody disturbs | 23.8 ± 21.9 better | passed |
+
+All tables, and why the rounds bring so little: [docs/RESULTS.md](docs/RESULTS.md)
+
+How it was measured, what was fixed before, and what went wrong on the way: [docs/PASS_MARKS.md](docs/PASS_MARKS.md)
 
 ## Use your own
 

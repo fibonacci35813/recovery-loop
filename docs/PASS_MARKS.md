@@ -55,3 +55,7 @@ What the stopped repeats had shown until then (percent of jobs finished; everyda
 
 A repeat takes about 80 minutes, two run at the same time, and the night is nearly over. So we stop after four repeats (numbers 10 to 13). This was decided and written down before the tests of 12 and 13 had begun.
 What could be seen by then: the results of 10 and 11, and the first three rounds of 12 and 13, in which the person did not have to help less and less. The remaining time goes into finding out why.
+
+## 11:03: the outcome
+
+Repeats 10 to 13 are finished. Marks 1, 3 and 4 are passed, mark 2 is missed. Everything about it is in [RESULTS.md](RESULTS.md).

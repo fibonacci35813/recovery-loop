@@ -4,7 +4,7 @@
     recovery-loop quick               the whole loop in small (about 10 minutes), to see that it works
     recovery-loop fit                 three test movements on the "robot", then fit the twin to them
     recovery-loop skills              find out what goes wrong, let a language model write the ways out
-    recovery-loop run                 the full experiment (about an hour per repeat, one repeat per processor core at a time)
+    recovery-loop run                 the full experiment (about an hour and a half per repeat, one repeat per processor core at a time)
     recovery-loop scores              tables with ranges, and the check against the pass marks
     recovery-loop watch               one job as a film, or live in a window
     recovery-loop export              the recordings as LeRobot datasets with camera pictures

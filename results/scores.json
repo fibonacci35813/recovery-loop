@@ -1,0 +1,549 @@
+{
+ "repeats": 4,
+ "exam": {
+  "first model": {
+   "everyday": [
+    60.0,
+    72.5,
+    55.00000000000001,
+    55.00000000000001
+   ],
+   "stuck": [
+    33.33333333333333,
+    16.666666666666664,
+    20.0,
+    16.666666666666664
+   ],
+   "calm": [
+    65.0,
+    80.0,
+    55.00000000000001,
+    85.0
+   ]
+  },
+  "first model + programs": {
+   "everyday": [
+    100.0,
+    95.0,
+    95.0,
+    100.0
+   ],
+   "stuck": [
+    100.0,
+    96.66666666666667,
+    90.0,
+    93.33333333333333
+   ],
+   "calm": [
+    100.0,
+    100.0,
+    100.0,
+    100.0
+   ]
+  },
+  "first model + recovery model": {
+   "everyday": [
+    92.5,
+    80.0,
+    82.5,
+    72.5
+   ],
+   "stuck": [
+    86.66666666666667,
+    50.0,
+    63.33333333333333,
+    56.666666666666664
+   ],
+   "calm": [
+    90.0,
+    90.0,
+    90.0,
+    85.0
+   ]
+  },
+  "after the rounds": {
+   "everyday": [
+    70.0,
+    75.0,
+    67.5,
+    72.5
+   ],
+   "stuck": [
+    53.333333333333336,
+    36.666666666666664,
+    43.333333333333336,
+    23.333333333333332
+   ],
+   "calm": [
+    75.0,
+    95.0,
+    75.0,
+    95.0
+   ]
+  },
+  "after the rounds + recovery model": {
+   "everyday": [
+    85.0,
+    85.0,
+    77.5,
+    72.5
+   ],
+   "stuck": [
+    80.0,
+    70.0,
+    73.33333333333333,
+    53.333333333333336
+   ],
+   "calm": [
+    95.0,
+    95.0,
+    95.0,
+    95.0
+   ]
+  },
+  "after the rounds + recovery model, then programs": {
+   "everyday": [
+    90.0,
+    92.5,
+    82.5,
+    90.0
+   ],
+   "stuck": [
+    86.66666666666667,
+    93.33333333333333,
+    86.66666666666667,
+    73.33333333333333
+   ],
+   "calm": [
+    85.0,
+    100.0,
+    95.0,
+    100.0
+   ]
+  },
+  "one model, same recordings": {
+   "everyday": [
+    82.5,
+    90.0,
+    57.49999999999999,
+    57.49999999999999
+   ],
+   "stuck": [
+    60.0,
+    60.0,
+    50.0,
+    36.666666666666664
+   ],
+   "calm": [
+    100.0,
+    95.0,
+    75.0,
+    95.0
+   ]
+  },
+  "normal jobs only, same minutes": {
+   "everyday": [
+    82.5,
+    82.5,
+    62.5,
+    70.0
+   ],
+   "stuck": [
+    53.333333333333336,
+    30.0,
+    46.666666666666664,
+    40.0
+   ],
+   "calm": [
+    85.0,
+    70.0,
+    15.0,
+    100.0
+   ]
+  }
+ },
+ "rounds": [
+  {
+   "round": 1,
+   "done_without_person": [
+    78.125,
+    15.361940574978366
+   ],
+   "done_at_once": [
+    62.5,
+    18.081955899920413
+   ],
+   "person_needed": [
+    21.875,
+    15.361940574978366
+   ],
+   "person_seconds_per_job": [
+    9.700000000000001,
+    3.583578138304415
+   ],
+   "ways_out_by_model": 81,
+   "ways_out_by_model_worked": 44
+  },
+  {
+   "round": 2,
+   "done_without_person": [
+    75.625,
+    13.537141404145608
+   ],
+   "done_at_once": [
+    61.25,
+    16.718122215627766
+   ],
+   "person_needed": [
+    24.375,
+    13.537141404145608
+   ],
+   "person_seconds_per_job": [
+    14.774999999999999,
+    17.07065894810449
+   ],
+   "ways_out_by_model": 90,
+   "ways_out_by_model_worked": 40
+  },
+  {
+   "round": 3,
+   "done_without_person": [
+    73.125,
+    15.70147198181856
+   ],
+   "done_at_once": [
+    62.5,
+    24.94540530505234
+   ],
+   "person_needed": [
+    26.875,
+    15.70147198181856
+   ],
+   "person_seconds_per_job": [
+    12.625,
+    13.441439311912744
+   ],
+   "ways_out_by_model": 83,
+   "ways_out_by_model_worked": 32
+  },
+  {
+   "round": 4,
+   "done_without_person": [
+    77.5,
+    9.185642782806946
+   ],
+   "done_at_once": [
+    60.625,
+    21.38869574633214
+   ],
+   "person_needed": [
+    22.5,
+    9.185642782806946
+   ],
+   "person_seconds_per_job": [
+    12.7,
+    4.594658152681219
+   ],
+   "ways_out_by_model": 88,
+   "ways_out_by_model_worked": 45
+  }
+ ],
+ "marks": [
+  {
+   "mark": "1. Everyday jobs with one knock: the full system against the first model",
+   "value": 19.4,
+   "half": 8.8,
+   "passed": true,
+   "rule": "at least 15 points better, and the 95 % range stays above zero"
+  },
+  {
+   "mark": "2. Jobs in which the person had to help: last round against first round",
+   "value": 102.9,
+   "half": null,
+   "passed": false,
+   "rule": "in the last round at most half (50 %) of the first round"
+  },
+  {
+   "mark": "3. Stuck starts: the full system against the same number of minutes of normal jobs",
+   "value": 26.7,
+   "half": 17.3,
+   "passed": true,
+   "rule": "at least 10 points better, and the 95 % range stays above zero"
+  },
+  {
+   "mark": "4. Calm jobs: nothing may be lost",
+   "value": 23.8,
+   "half": 21.9,
+   "passed": true,
+   "rule": "at most 3 points worse than the first model"
+  }
+ ],
+ "gaps": {
+  "first model": {
+   "everyday": {
+    "points": 19.4,
+    "half": 8.8,
+    "better_in": 4,
+    "of": 4,
+    "every": [
+     25.0,
+     12.5,
+     22.5,
+     17.5
+    ]
+   },
+   "stuck": {
+    "points": 47.5,
+    "half": 12.5,
+    "better_in": 4,
+    "of": 4,
+    "every": [
+     46.7,
+     53.3,
+     53.3,
+     36.7
+    ]
+   },
+   "calm": {
+    "points": 23.8,
+    "half": 21.9,
+    "better_in": 4,
+    "of": 4,
+    "every": [
+     30.0,
+     15.0,
+     40.0,
+     10.0
+    ]
+   }
+  },
+  "first model + programs": {
+   "everyday": {
+    "points": -17.5,
+    "half": 11.7,
+    "better_in": 0,
+    "of": 4,
+    "every": [
+     -15.0,
+     -10.0,
+     -17.5,
+     -27.5
+    ]
+   },
+   "stuck": {
+    "points": -25.8,
+    "half": 16.4,
+    "better_in": 0,
+    "of": 4,
+    "every": [
+     -20.0,
+     -26.7,
+     -16.7,
+     -40.0
+    ]
+   },
+   "calm": {
+    "points": -5.0,
+    "half": 0.0,
+    "better_in": 0,
+    "of": 4,
+    "every": [
+     -5.0,
+     -5.0,
+     -5.0,
+     -5.0
+    ]
+   }
+  },
+  "first model + recovery model": {
+   "everyday": {
+    "points": -1.9,
+    "half": 8.8,
+    "better_in": 1,
+    "of": 4,
+    "every": [
+     -7.5,
+     5.0,
+     -5.0,
+     0.0
+    ]
+   },
+   "stuck": {
+    "points": 5.0,
+    "half": 19.6,
+    "better_in": 2,
+    "of": 4,
+    "every": [
+     -6.7,
+     20.0,
+     10.0,
+     -3.3
+    ]
+   },
+   "calm": {
+    "points": 6.2,
+    "half": 4.0,
+    "better_in": 4,
+    "of": 4,
+    "every": [
+     5.0,
+     5.0,
+     5.0,
+     10.0
+    ]
+   }
+  },
+  "after the rounds": {
+   "everyday": {
+    "points": 8.8,
+    "half": 10.0,
+    "better_in": 3,
+    "of": 4,
+    "every": [
+     15.0,
+     10.0,
+     10.0,
+     0.0
+    ]
+   },
+   "stuck": {
+    "points": 30.0,
+    "half": 4.3,
+    "better_in": 4,
+    "of": 4,
+    "every": [
+     26.7,
+     33.3,
+     30.0,
+     30.0
+    ]
+   },
+   "calm": {
+    "points": 10.0,
+    "half": 18.4,
+    "better_in": 2,
+    "of": 4,
+    "every": [
+     20.0,
+     0.0,
+     20.0,
+     0.0
+    ]
+   }
+  },
+  "after the rounds + recovery model, then programs": {
+   "everyday": {
+    "points": -8.8,
+    "half": 9.5,
+    "better_in": 0,
+    "of": 4,
+    "every": [
+     -5.0,
+     -7.5,
+     -5.0,
+     -17.5
+    ]
+   },
+   "stuck": {
+    "points": -15.8,
+    "half": 11.8,
+    "better_in": 0,
+    "of": 4,
+    "every": [
+     -6.7,
+     -23.3,
+     -13.3,
+     -20.0
+    ]
+   },
+   "calm": {
+    "points": 0.0,
+    "half": 11.3,
+    "better_in": 1,
+    "of": 4,
+    "every": [
+     10.0,
+     -5.0,
+     0.0,
+     -5.0
+    ]
+   }
+  },
+  "one model, same recordings": {
+   "everyday": {
+    "points": 8.1,
+    "half": 18.2,
+    "better_in": 3,
+    "of": 4,
+    "every": [
+     2.5,
+     -5.0,
+     20.0,
+     15.0
+    ]
+   },
+   "stuck": {
+    "points": 17.5,
+    "half": 9.1,
+    "better_in": 4,
+    "of": 4,
+    "every": [
+     20.0,
+     10.0,
+     23.3,
+     16.7
+    ]
+   },
+   "calm": {
+    "points": 3.8,
+    "half": 17.6,
+    "better_in": 1,
+    "of": 4,
+    "every": [
+     -5.0,
+     0.0,
+     20.0,
+     0.0
+    ]
+   }
+  },
+  "normal jobs only, same minutes": {
+   "everyday": {
+    "points": 5.6,
+    "half": 9.9,
+    "better_in": 4,
+    "of": 4,
+    "every": [
+     2.5,
+     2.5,
+     15.0,
+     2.5
+    ]
+   },
+   "stuck": {
+    "points": 26.7,
+    "half": 17.3,
+    "better_in": 4,
+    "of": 4,
+    "every": [
+     26.7,
+     40.0,
+     26.7,
+     13.3
+    ]
+   },
+   "calm": {
+    "points": 27.5,
+    "half": 59.0,
+    "better_in": 3,
+    "of": 4,
+    "every": [
+     10.0,
+     25.0,
+     80.0,
+     -5.0
+    ]
+   }
+  }
+ }
+}

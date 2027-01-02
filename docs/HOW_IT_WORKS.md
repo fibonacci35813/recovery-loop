@@ -77,7 +77,7 @@ Here the language model was Claude, in a chat, through the text-file way (`--bra
 
 Every program is run on many stuck moments, each time with the hand shifted a little. Runs that end in a workable scene become recordings with the sentence of the way out. The recovery model learns from them. `collect.py`
 
-Why not simply keep the programs? They are better at first (see the results). But a program does only what somebody thought of. The model can go on learning from everything that happens on the robot.
+Why not simply keep the programs? A program does only what somebody thought of, and a model could go on learning from everything that happens on the robot. That is the idea. In our four rounds it did not happen: the programs stayed better to the end, see [RESULTS.md](RESULTS.md).
 
 ## The rounds
 
