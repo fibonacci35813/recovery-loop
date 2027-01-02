@@ -9,7 +9,7 @@
 
 3. In every try that went wrong, the judge finds the mistake: the decision after which the worth dropped most. The twin goes back to
    just before it, and the program shows what would have been right there. That is a SECOND CHANCE, and the recovery model learns from it.
-   How often a mistake gets a second chance depends on what it costs. One that breaks the bulb comes up 11 times as often as one that only fails.
+   How often a mistake gets a second chance depends on what it costs. One that breaks the bulb for sure comes up 11 times as often as one that only fails.
 """
 from __future__ import annotations
 

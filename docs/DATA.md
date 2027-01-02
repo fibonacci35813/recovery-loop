@@ -35,8 +35,11 @@ Together 350 MB, too much for this repository. `recovery-loop run` makes new one
 | `expand` | the stand-in person, after the robot was stuck twice or stalled | the job | task model |
 | `recover` | the stand-in person, only the way out | the way out | recovery model |
 | `auto` | the recovery model. Only if the monitor said that the scene is workable again | the way out | recovery model |
+| `practice` | the recovery model, in the twin, before it goes on the robot. Only tries that worked | the way out | the judge |
+| `second chance` | a program, in the twin, from just before a mistake the recovery model made in practice | the way out | recovery model |
 | `homework` | a program, in the twin, from a moment in which the recovery model had failed on the robot | the way out | recovery model |
-| `failed` | everybody, everything that did not work. `tried` says what it was meant to be | | never |
+| `failed` | everybody, everything that did not work. `tried` says what it was meant to be | | the judge, if it was practice |
+| `broken` | the same, but the bulb broke. `broken` says what it hit, how hard, and how strong this bulb was | | the judge, if it was practice |
 
 Every recording also has `by` (person, program or model), `reason` (what was wrong before), `round` and `station`.
 
@@ -52,6 +55,11 @@ Ten decisions per second. Arrays in the `.npz` files, one row per decision, plus
 | `pose` | the full pose of everything in the scene, so pictures can be drawn from any camera later |
 | `places` | where lamp and holder stand |
 | `light` | is the lamp lit |
+| `hit` | the hardest hit on the glass since the last decision, in newtons |
+| `broken` | is the bulb broken |
+| `reward` | what the decision was worth: +1 the goal, -10 a broken bulb, see `reward.py` |
+
+After a break twelve more decisions are recorded, so that the pictures show the pieces. Nothing is learned from them, and nothing counts in them any more (`alive` says how many decisions count).
 
 ```python
 from recovery_loop.recording import load
@@ -61,7 +69,16 @@ print(recordings[0].about)
 
 ## As LeRobot datasets
 
-`recovery-loop export` writes two datasets in the LeRobot format v3.0, one for the task model and one for the recovery model, with pictures from a camera beside the table and a camera on the hand.
+`recovery-loop export` writes three datasets in the LeRobot format v3.0, with pictures from a camera beside the table and a camera on the hand:
+
+| dataset | what is in it | good for |
+|---|---|---|
+| `task` | the job, only what worked | copying |
+| `recovery` | ways out, only what worked | copying |
+| `practice` | every try of the recovery model in practice and every second chance: worked, failed, broken | learning from the reward: a judge, or any offline reinforcement learning |
+
+Every decision has `next.reward`, `next.done` and `next.success`. In the episode table `ended` says in words how it ended, for example "the bulb fell on the floor and broke".
+
 The history of every recording is in the episode table, so it can be used for choosing:
 
 ```python

@@ -220,14 +220,18 @@ class Repeat:
         self.say(f"rivals trained: everything in one model, and {minutes(N):.0f} min of normal jobs only (ours: {minutes(T) + minutes(W):.0f} min)")
 
     def contestants(self):
+        """everybody who can be tested with what has been trained so far"""
         S = self.S
-        who = {"first model": Brains(S["first"], ways_out="none"),
-               "first model + programs": Brains(S["first"], ways_out="program"),
-               "first model + recovery model": Brains(S["first"], S["rec0"], S["known0"], "model"),
-               "after the rounds": Brains(S["task"], ways_out="none"),
-               "after the rounds + recovery model": Brains(S["task"], S["rec"], S["known"], "model"),
-               "after the rounds + recovery model, then programs": Brains(S["task"], S["rec"], S["known"], "model then program")}
-        if self.plan.rivals:
+        who = {"first model": Brains(S["first"], ways_out="none"), "first model + programs": Brains(S["first"], ways_out="program")}
+        if "copy" in S:
+            who["first model + recovery model, copying only"] = Brains(S["first"], S["copy"], S["known0"], "model")
+        who |= {"first model + recovery model": Brains(S["first"], S["rec0"], S["known0"], "model"),
+                "first model + recovery model, then programs": Brains(S["first"], S["rec0"], S["known0"], "model then program")}
+        if "round 1" in S["stages"]:
+            who |= {"after the rounds": Brains(S["task"], ways_out="none"),
+                    "after the rounds + recovery model": Brains(S["task"], S["rec"], S["known"], "model"),
+                    "after the rounds + recovery model, then programs": Brains(S["task"], S["rec"], S["known"], "model then program")}
+        if "one" in S:
             who |= {"one model, same recordings": Brains(S["one"], ways_out="none"), "normal jobs only, same minutes": Brains(S["normal"], ways_out="none")}
         return who
 

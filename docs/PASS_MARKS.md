@@ -120,3 +120,7 @@ The ranges are calculated over the six repeats, as before. The number of repeats
 **Known before this was written.** All development was done with one recovery model of the second experiment (repeat 110) and on 38 stuck moments that are not used any more. In 760 tries per model in the robot world, expected broken bulbs per 100 tries: copying only 4.2, practice 1.5, practice without fear 3.3. Ways out that worked: 83, 85 and 85 %. Nearly all of the gain came from one way out, lifting the bulb off the rim. And a few moments decide a lot: seen over the 38 moments the two differences are −2.8 ± 4.7 and −1.9 ± 3.6, so nothing is proven yet. That is why there are now many moments with few tries each.
 
 **Tried and left out.** Asking the judge also at work, before the fingers let go of the bulb. In 304 tries fewer bulbs broke (1.6 instead of 2.6 %), but fewer ways out worked (79 instead of 84 %).
+
+## 16:17 to 16:24: a short pause, nothing changed
+
+The first two repeats had got as far as their jobs in the twin when we had another idea for finding the mistake, without the judge: go back half a second at a time until the program can still save the bulb. We paused the repeats for seven minutes and tried it on the development moments (760 tries). It gave 2.5 broken bulbs per 100 tries, and the judge had given 1.5. So the repeats went on as planned. No number of the experiment itself had been seen by then.

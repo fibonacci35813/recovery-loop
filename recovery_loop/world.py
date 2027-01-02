@@ -57,6 +57,7 @@ class Physics:
     bulb: str = "glass"           # "glass" can break, "plastic" cannot
     glass: float = 1.0            # how strong the bulbs are, 1 = as in the tests of glass.py
     table: str = "wood"           # what the table is made of: wood, tile, steel or plastic
+    edge: float = 0.0             # height of a raised edge round the bench, metres. 0: none
 
 
 @dataclass
@@ -139,6 +140,9 @@ def build_model() -> mj.MjModel:
     x0, x1, y1 = BENCH
     for name, size, pos, rgba in (("table", [(x1 - x0) / 2, y1, .02], [(x0 + x1) / 2, 0, -.02], [.78, .69, .57, 1]), ("ground", [3, 3, .05], [.3, 0, FLOOR - .05], [.62, .63, .64, 1])):
         w.add_geom(name=name, type=G.mjGEOM_BOX, size=size, pos=pos, rgba=rgba, friction=[.35, .005, .0004], condim=6, priority=1)
+    for i, (size, pos) in enumerate((([.005, y1 - .0005, .019], [x0 + .0055, 0]), ([.005, y1 - .0005, .019], [x1 - .0055, 0]),
+                                     ([(x1 - x0) / 2 - .0005, .005, .019], [(x0 + x1) / 2, y1 - .0055]), ([(x1 - x0) / 2 - .0005, .005, .019], [(x0 + x1) / 2, -y1 + .0055]))):       # a raised edge. Without one (Physics.edge = 0) it is sunk into the bench
+        w.add_geom(name=f"edge{i}", type=G.mjGEOM_BOX, size=size, pos=[*pos, -.0195], rgba=[.66, .57, .45, 1], friction=[.35, .005, .0004], condim=6, priority=1)
     for x in (x0 + .03, x1 - .03):                                           # its legs are only there to be seen
         for y in (-y1 + .03, y1 - .03):
             w.add_geom(type=G.mjGEOM_BOX, size=[.02, .02, (-FLOOR - .04) / 2], pos=[x, y, (FLOOR - .04) / 2], rgba=[.30, .32, .35, 1], contype=0, conaffinity=0)
@@ -234,6 +238,7 @@ class World:
         self.strips, self.shell, self.print = [find(O.mjOBJ_GEOM, f"strip{i}") for i in range(4)], find(O.mjOBJ_GEOM, "envelope"), find(O.mjOBJ_GEOM, "print")
         self.glass = [find(O.mjOBJ_GEOM, x) for x in ("neck", "glass")]
         self._bouncy = [find(O.mjOBJ_GEOM, x) for x in ("table", "ground")]
+        self.edges = [find(O.mjOBJ_GEOM, f"edge{i}") for i in range(4)]
         self.pads = [find(O.mjOBJ_GEOM, f + "_pad") for f in ("left_finger", "right_finger")]
         self.m_holder, self.m_lamp = (m.body_mocapid[find(O.mjOBJ_BODY, x)] for x in ("holder", "lamp"))
         self._other = [self._what(g, mj.mj_id2name(m, O.mjOBJ_GEOM, g) or "") for g in range(m.ngeom)]
@@ -268,6 +273,8 @@ class World:
         m.actuator_gainprm[a, 0], m.actuator_biasprm[a, 1] = self._gain0[a, 0] * p.squeeze, self._bias0[a, 1] * p.squeeze
         mj.mj_setConst(m, self.k)                                   # uses the scratch copy, the real state is not touched
         self.hole = LAMP_TOP + p.lamp_height                        # true height of the hole
+        m.geom_pos[self.edges, 2] = -.0195 + p.edge
+        m.geom_contype[self.edges] = m.geom_conaffinity[self.edges] = int(p.edge > 0)
         self.kind = KINDS[p.bulb]
 
     def reset(self, seed: int = 0):
@@ -401,6 +408,8 @@ class World:
         body = mj.mj_id2name(self.m, mj.mjtObj.mjOBJ_BODY, self.m.geom_bodyid[g])
         if g in self.pads or body in ("bulb", "nut"):
             return None
+        if name.startswith("edge"):
+            return "table", "hit the edge of the table"
         return {"table": ("table", "fell on the table"), "ground": ("tile", "fell on the floor")}.get(name) or \
             {"holder": ("plastic", "hit the holder"), "lamp": ("tile" if name.startswith("socket") else "steel", "hit the lamp")}.get(body, ("plastic", "was hit by the robot arm"))
 

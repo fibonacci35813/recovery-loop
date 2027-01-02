@@ -3,7 +3,7 @@
     python tools/chart.py results docs/pictures
 
 results.png: how many jobs everybody finishes. rounds.png: the person's help round by round, and the learning curve of the recovery model.
-homework.png: the second experiment, before and after the four rounds."""
+homework.png: the second experiment, before and after the four rounds. penalty.png: the third one, broken bulbs with and without the penalty."""
 import json
 import os
 import sys
@@ -121,6 +121,31 @@ def homework(S, dst):
     fig.savefig(dst, dpi=150, facecolor="white", bbox_inches="tight", pad_inches=.15)
 
 
+def penalty(S, dst):
+    rows = [("copying only", "Copying only"), ("practice, no fear", "Practice, a broken bulb\nis just a failed try"), ("practice", "Practice, a broken bulb\ncosts ten")]
+    fig, axes = plt.subplots(1, 2, figsize=(11.2, 3.5), sharey=True, constrained_layout=True, width_ratios=[1.25, 1])
+    top = max(1.25 * max(max(S["tries"][k]["danger"]) for k, _ in rows), 1)
+    for ax, what, title, full, digits in zip(axes, ("danger", "worked"), ("Broken bulbs in 100 tries to get out of trouble", "Tries that work"), (top, 100), (1, 0)):
+        for i, (k, _) in enumerate(rows):
+            y, x = len(rows) - 1 - i, S["tries"][k][what]
+            m, h = spread(x)
+            ax.barh(y, m, .5, color=BLUE if k == "practice" else GRAY, zorder=2)
+            if h == h:
+                ax.plot([max(m - h, 0), min(m + h, full if what == "worked" else m + h)], [y, y], color=INK, lw=1.2, zorder=3)
+            ax.scatter(x, [y] * len(x), s=24, color="white", edgecolor=INK, lw=1., zorder=4)
+            ax.text(full * 1.2, y, f"{m:.{digits}f}" + (" %" if what == "worked" else ""), va="center", ha="right", color=INK, fontweight="bold" if k == "practice" else "normal")
+        ax.set_yticks(range(len(rows)), [t for _, t in rows][::-1])
+        ax.set_xlim(0, full * 1.2)
+        ax.set_ylim(-.6, len(rows) - .4)
+        ax.grid(axis="x", color=LINE, lw=1)
+        ax.set_title(title, loc="left", fontsize=12.5, color=INK, pad=10)
+    axes[0].set_xticks(range(0, int(top) + 1, 1 if top < 7 else 2))
+    axes[1].set_xticks([0, 50, 100], ["0", "50", "100 %"])
+    bare(*axes)
+    fig.text(.005, -.07, f"In simulation. {S['repeats']} independent repeats: every circle is one of them, the black line is the 95 % range. Left: the number to expect with average bulbs.", color=SOFT, fontsize=10)
+    fig.savefig(dst, dpi=150, facecolor="white", bbox_inches="tight", pad_inches=.15)
+
+
 if __name__ == "__main__":
     src, dst = sys.argv[1:3]
     look()
@@ -132,3 +157,6 @@ if __name__ == "__main__":
     f = os.path.join(src, "homework", "scores.json")
     if os.path.exists(f):
         homework(json.load(open(f)), os.path.join(dst, "homework.png"))
+    f = os.path.join(src, "penalty", "penalty.json")
+    if os.path.exists(f):
+        penalty(json.load(open(f)), os.path.join(dst, "penalty.png"))
