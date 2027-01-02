@@ -25,8 +25,8 @@ def test_targets_are_the_next_decisions(jobs):
     assert np.allclose(t[k, 3, :3], r.want_p[k + 3] - r.p[k], atol=1e-6)
 
 
-def test_pauses_are_cut_out(jobs):
-    """the same job with two seconds of standing still in the middle teaches the same"""
+def test_long_pauses_are_cut_out(jobs):
+    """the same job with two seconds of standing still in the middle teaches to wait half a second at most"""
     import copy
     r, k = jobs[0], 40
     q = copy.copy(r)
@@ -38,7 +38,7 @@ def test_pauses_are_cut_out(jobs):
     a, b = recording.targets(r, AHEAD), recording.targets(q, AHEAD)
     assert len(q) == len(r) + 20
     assert len(recording.lively(q)) <= len(recording.lively(r)) + 6
-    assert np.allclose(b[k + 5], a[k], atol=2e-3)                                           # from inside the pause the lesson is to go on
+    assert np.allclose(b[k + 5][5:], a[k][:AHEAD - 5], atol=2e-3)                            # from inside the pause the lesson is to go on
 
 
 def test_the_fingers_close_early_enough(jobs):

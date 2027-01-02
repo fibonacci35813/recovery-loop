@@ -24,7 +24,6 @@ import numpy as np
 from . import try_skill
 from .skills import HERE as SKILLS
 from .skills import moves
-from .skills.moves import Hand  # noqa: F401
 
 RULES = """You write one recovery program for a robot arm in a simulation.
 
@@ -81,8 +80,6 @@ Here it is again:
 ```
 Improve it. Answer with the whole file in one ```python block.
 """
-
-ALLOWED = {"np"} | {n for n in dir(moves) if not n.startswith("_")}
 
 
 def check(code: str):

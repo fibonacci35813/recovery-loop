@@ -44,6 +44,20 @@ d = LeRobotDataset("local/recovery", root="runs/full/lerobot/recovery")
 by_the_robot_itself = d.meta.filter_episodes(lambda e: e["source"] == "auto")
 ```
 
+## Training a larger model on them
+
+With the two camera pictures the recordings can teach models that see. The way through LeRobot, tried here with LeRobot 0.7.1 (only two training steps on a processor, to see that it works. Nobody has trained such a model to the end yet):
+
+```bash
+pip install "lerobot[training]==0.7.1"
+recovery-loop export --seed 0
+lerobot-train --dataset.repo_id=local/task --dataset.root=runs/full/lerobot/task --policy.type=act --policy.push_to_hub=false \
+    --policy.chunk_size=16 --policy.n_action_steps=8 --batch_size=8 --steps=50000 --trackio.enable=false --output_dir=runs/act_task
+recovery-loop drive runs/act_task/checkpoints/last/pretrained_model --jobs 20
+```
+
+`act` has 52 million numbers and knows only one job. For the recovery dataset with its different sentences take a model that reads language, for example `--policy.type=smolvla` or `pi05`. Those need more memory, and we have not tried them.
+
 ## What to know before using them
 
 - Everything is simulated. The pictures are drawn without shadows by default and do not look like a real camera.

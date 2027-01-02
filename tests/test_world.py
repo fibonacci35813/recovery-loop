@@ -4,6 +4,7 @@ from conftest import crooked
 
 from recovery_loop.person import Person
 from recovery_loop.robot import Try, rot, unrot
+from recovery_loop.skills.moves import Hand
 from recovery_loop.twin import twin
 from recovery_loop.world import PITCH, TURNS
 
@@ -31,12 +32,13 @@ def test_the_bulb_sinks_with_the_thread():
 def test_a_crooked_bulb_jams():
     y = crooked()
     assert y.w.thread == "crooked"
+    h = Hand(y, 60)
+    h.take(1.5)
+    assert y.w.held()
+    for _ in range(15):                                    # keep screwing with brute force
+        h.by(turn=-.18)
+    assert y.w.thread == "crooked" and y.w.turned < .2 and not y.done
     who = Person(y)
-    turned = []
-    for _ in range(25):                                    # keep screwing with brute force
-        y.go(y.p, y.R, True)
-        turned.append(y.w.turned)
-    assert max(turned) < .2 and not y.done
     while y.n < 900 and not y.done:                        # the person turns it back, sets it straight and finishes
         y.go(*who.next())
     assert y.done

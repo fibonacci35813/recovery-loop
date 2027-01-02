@@ -14,7 +14,6 @@ import re
 import time
 
 from .monitor import UNKNOWN, Verdict, View
-from .robot import DECISION
 
 ROLE = """You watch a robot arm at work through two cameras. The first picture comes from a camera beside the table, the second one from a camera on the robot's hand.
 The job of the robot: take the light bulb out of its small dark holder, carry it to the lamp (round blue foot, white socket), put it in straight and screw it in until it glows yellow.
@@ -114,5 +113,3 @@ class Eyes:
         """average time per answer"""
         return sum(c["seconds"] for c in self.calls) / max(1, len(self.calls))
 
-
-LOOK_SECONDS = Eyes.LOOK * DECISION

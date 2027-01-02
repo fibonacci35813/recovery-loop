@@ -21,7 +21,7 @@ def state_now(y: Try) -> np.ndarray:
 
 
 class LeRobotPilot:
-    def __init__(self, path, instruction, device=None, size=224):
+    def __init__(self, path, instruction, device=None):
         import torch
         from lerobot.configs.policies import PreTrainedConfig
         from lerobot.policies.factory import get_policy_class, make_pre_post_processors
@@ -31,7 +31,8 @@ class LeRobotPilot:
         self.policy = get_policy_class(cfg.type).from_pretrained(path, config=cfg).to(self.device).eval()
         self.pre, self.post = make_pre_post_processors(cfg, pretrained_path=path, preprocessor_overrides={"device_processor": {"device": self.device}})
         self.wanted = set(cfg.input_features or {})
-        self.say, self.size, self.artist = instruction, size, None
+        sizes = [f.shape[-1] for k, f in (cfg.input_features or {}).items() if "images" in k]
+        self.say, self.size, self.artist = instruction, sizes[0] if sizes else 224, None        # pictures in the size it was trained with
         self.fresh()
 
     def tell(self, instruction):

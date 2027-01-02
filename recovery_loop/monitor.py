@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .robot import DECISION, Reading, Try, wrap
+from .robot import DECISION, Try, wrap
 from .world import CATCH_DEPTH, PITCH
 
 UNKNOWN = "Bring the scene back in order."          # said when something is wrong and no known way out fits

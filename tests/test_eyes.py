@@ -20,14 +20,14 @@ class Fake(BaseHTTPRequestHandler):
         part = q["messages"][1]["content"]
         text = part if isinstance(part, str) else part[0]["text"]
         SEEN.append((text, 0 if isinstance(part, str) else len(part) - 1))
-        if "Decide three things" in text:
+        if "Before the work starts" in text:
+            a = '{"need": "The bulb glows yellow in the lamp."}'
+        elif "Decide three things" in text:
             a = '<think>It lies on the table.</think>```json\n{"seen": "the bulb lies on the table", "step_in": true, "in_order": false, "way_out": "stand the fallen bulb up in its holder"}\n```'
         elif "Could the robot carry on" in text:
             a = '{"seen": "it lies", "restored": false}'
-        elif "completely done?" in text:
-            a = '{"seen": "the lamp is dark", "done": false}'
         else:
-            a = '{"need": "The bulb glows yellow in the lamp."}'
+            a = '{"seen": "the lamp is dark", "done": false}'
         b = json.dumps({"choices": [{"message": {"content": a}}]}).encode()
         self.send_response(200)
         self.end_headers()

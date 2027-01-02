@@ -29,16 +29,14 @@ def lying(seed=0):
 
 
 def crooked(seed=0, lean=6):
-    """the person screws normally, but the bulb leans when the thread catches"""
+    """the bulb sits crooked in the lamp and the thread is jammed, the open hand is above it"""
     y = Try(twin(), seed)
-    who = Person(y)
-    while y.n < 400 and not (y.w.held() and y.w.depth() > .004):
-        y.go(*who.next())
     w = y.w
-    w.set_bulb(w.bulb_pos(), rot([np.deg2rad(lean), 0, 0]) @ w.bulb_R())
-    w._catch(w.bulb_pos(), float(np.arctan2(*w.bulb_R()[[1, 0], 0])))
-    for _ in range(3):
-        y.go(y.p, y.R, True)
+    R = rot([np.deg2rad(lean), 0, 0])
+    w.set_bulb([*w.lamp, w.hole - .0085], R)
+    w._catch(w.bulb_pos(), float(np.arctan2(R[1, 0], R[0, 0])))
+    for _ in range(25):
+        y.go(y.p + np.clip(np.r_[w.lamp, .24] - y.p, -.02, .02), y.R, False)
     return y
 
 

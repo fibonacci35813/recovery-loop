@@ -195,7 +195,7 @@ def fit(log=print, tests=None):
     log(f"pull: finger grip {g:.2f}, still off by {e:.2f}")
     after = dict(wave=off(replay(wv, p), wv.seen, "hand"), press=off(replay(pr, p), pr.seen, "tip"), pull=off_pull(tw, p))
     report = dict(physics=asdict(p), before=before, after=after, units=dict(wave="mm + degrees of the hand, slow part five times", press="mm of the bulb's tip", pull="mm the hand hangs behind"))
-    log(f"mean error before -> after:  " + ",  ".join(f"{k} {before[k]:.2f} -> {after[k]:.2f}" for k in before))
+    log("mean error before -> after:  " + ",  ".join(f"{k} {before[k]:.2f} -> {after[k]:.2f}" for k in before))
     return p, report
 
 

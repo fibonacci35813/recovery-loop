@@ -91,7 +91,8 @@ def early(r: Recording, turn=np.deg2rad(5), most=6):
 def lively(r: Recording, step=.0015, turn=np.deg2rad(1.5), fingers=.0008, soon=5) -> np.ndarray:
     """The decisions in which something happens: within the next half second the hand goes somewhere, or the fingers are moving.
     The others are pauses. A program stops at the end of every move until it is exact. Nothing in the scene says how long that
-    should last, and a model that learns to wait waits for ever. So pauses are cut out of what is learned (not out of the recording)."""
+    should last, and a model that learns to wait waits for ever. So of every pause only the last half second is used for learning.
+    (Cutting that as well was tried. It did not help.)"""
     n = len(r)
     at = np.minimum(np.arange(n)[:, None] + np.arange(1, soon + 1)[None], n)
     dp = np.linalg.norm(r.want_p[at] - r.want_p[:n, None], axis=2).max(1)

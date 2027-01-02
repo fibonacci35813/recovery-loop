@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .world import DT, GRIP_Z, LAMP_TOP, PITCH, STEPS, World, wrap, yaw_of
+from .world import DT, GRIP_Z, LAMP_TOP, STEPS, World, wrap, yaw_of
 
 SUB = 5                                   # motor commands per decision
 DECISION = DT * STEPS * SUB               # seconds per decision: 0.1

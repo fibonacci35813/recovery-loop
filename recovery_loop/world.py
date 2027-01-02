@@ -242,12 +242,6 @@ class World:
         self.d.mocap_pos[self.m_holder] = [*self.holder, 0]
         self.m.body_pos[self.nut] = [*self.lamp, 0]
 
-    def move_lamp(self, xy):
-        """somebody moves the lamp (only while nothing is screwed in)"""
-        assert self.thread == "loose"
-        self.lamp = np.array(xy, float)
-        self._place_furniture()
-
     def set_bulb(self, pos, R):
         """put the bulb somewhere, at rest"""
         q = np.zeros(4)

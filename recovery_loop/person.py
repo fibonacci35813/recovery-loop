@@ -12,7 +12,7 @@ from __future__ import annotations
 import numpy as np
 
 from .robot import TURN_MAX, TURN_MIN, Rz, Try, hand_rot, lean_and_turn, lean_rot, rot, toward
-from .world import CATCH_DEPTH, GRIP_Z
+from .world import CATCH_DEPTH
 
 HOVER = .235                 # height of the fingertips when carrying the bulb
 EDGE = .06                   # wrist decisions are taken a little before the end of its range
