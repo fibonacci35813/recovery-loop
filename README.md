@@ -1,14 +1,14 @@
 # recovery-loop
 
-A robot learns a job. It gets stuck. It learns the way out, tries again, and every time something new goes wrong, that becomes a new lesson.
+A robot learns a job. It gets stuck, it drops things, and things break. It learns the way out, and it learns what must never happen.
 
-Everything runs on a laptop. A simulated robot arm screws a light bulb into a lamp. Somebody bumps into the arm, the bulb falls over, hangs askew, jams in the thread. Two small neural networks deal with it: one does the job, the other one only knows ways out.
+Everything runs on a laptop. A simulated robot arm screws a light bulb into a lamp. The bulb is made of glass. Somebody bumps into the arm, the bulb hangs askew, jams in the thread, tips over, rolls off the bench and breaks. Two small neural networks deal with it: one does the job, the other one only knows ways out. A broken bulb costs ten times what a finished job brings.
 
-**Everything here is simulated.** A second simulation with different physics plays the part of the real robot. See [what is simplified, and what that means](docs/SIMPLIFICATIONS.md).
+![The robot opens its fingers too early, the bulb tips over, falls off the bench and breaks. Then the film runs back, and in the second chance the robot lifts the bulb into the lamp first](docs/pictures/second_chance.gif)
 
-![A robot arm carries a light bulb to a lamp. The arm is knocked and the bulb falls on the table. The arm picks it up, stands it in its holder, and then screws it into the lamp](docs/pictures/job.gif)
+*How it learns from a broken bulb. The bulb stands on the rim of the lamp, not in the hole. The robot lets go, the bulb falls and breaks: minus ten. The simulation goes back to just before the mistake and shows what would have been right: lift it into the hole first, then let go. Simulated in MuJoCo, drawn with Blender.*
 
-*One job, twice as fast as it happened. After 8 seconds something bumps into the arm and the bulb falls behind the lamp. The recovery model stands it up again, the task model goes on, and the lamp is lit after 53 seconds. These are the models of the best of four repeats, and not every job goes so well: see below.*
+**Everything here is simulated.** A second simulation with different physics plays the part of the real robot. [How real is it, and what do we need next?](docs/REALITY.md)
 
 ## Try it
 
@@ -32,14 +32,15 @@ Then:
 
 ```bash
 recovery-loop doctor      # does this computer have what it needs?
-recovery-loop watch       # the job from the film above, with the trained models that come with the project: runs/job.mp4   (--live: in a window)
+recovery-loop watch       # one job with the trained models that come with the project, as a film: runs/job.mp4   (--live: in a window)
 recovery-loop quick       # the whole loop in small, about 10 minutes
 ```
 
-The full experiment, about an hour and a half per repeat, one repeat per processor core at a time. Stop it whenever you like, the same command goes on from there:
+The large experiments. They run one repeat per processor core at a time. Stop them whenever you like, the same command goes on from there:
 
 ```bash
-recovery-loop run --repeats 4
+recovery-loop penalty     # does the robot learn from broken bulbs? About an hour per repeat
+recovery-loop run         # the whole loop with four rounds on the "robot". About two hours per repeat
 ```
 
 ## How the loop goes round
@@ -47,45 +48,50 @@ recovery-loop run --repeats 4
 1. **Copy.** Three test movements are recorded on the "robot". The copy of the robot (the *twin*) is changed until it moves in the same way. `fit.py`
 2. **Fail on purpose.** The first model works in the twin and gets knocked. Every moment in which it gets stuck is kept. `explore.py`
 3. **Find ways out.** For every kind of trouble a language model writes a small program, sees how it did, and improves it. The programs make recordings, and the recovery model learns from those. `agent.py`, `discover.py`, `skills/`, `collect.py`
-4. **Work.** Four robot stations work at the same time. A monitor watches. When something is wrong, the recovery model gets one chance. If that fails, a person shows the way out. `monitor.py`, `loop.py`
-5. **Homework.** Every try of the recovery model that failed is set up again in the twin and practised there. `collect.py`
-6. **Learn.** Everything that went well goes into the next training, sorted by what it teaches. Then back to step 4. `policy.py`, `campaign.py`
+4. **Practise, and break bulbs where it costs nothing.** In the twin the recovery model tries its ways out 1,500 times. Every mistake gets a second chance from just before it happened, and the mistakes that break the bulb come up most often. `practice.py`, `reward.py`, `glass.py`
+5. **Work.** Four robot stations work at the same time. A monitor watches. When something is wrong, the recovery model gets one chance. If that fails, a person shows the way out. `monitor.py`, `loop.py`
+6. **Homework.** Every try of the recovery model that failed is set up again in the twin and practised there. `collect.py`
+7. **Learn.** Everything that went well goes into the next training, sorted by what it teaches. Then back to step 5. `policy.py`, `campaign.py`
 
 ## What came out
 
+Three experiments on one day. What counts as passed was written down and pushed before each of them: [docs/PASS_MARKS.md](docs/PASS_MARKS.md). In the tests nobody helps.
+
+### Does the robot learn from broken bulbs?
+
+@@THIRD@@
+
+### Do recordings of ways out teach more than recordings of normal jobs?
+
+Yes. This was the first experiment, in an older and simpler world: the bulb was heavier and could not break.
+
 ![Bar chart: percent of jobs finished without help by seven systems, on normal jobs with a knock and on stuck starts](docs/pictures/results.png)
 
-Four complete repeats, each with its own recordings, trainings and tests. In the tests nobody helps.
-
-**What works**
-
 - **Ways out written by a language model.** Four short programs, written in the twin, solve 95 % of the stuck starts in the other world.
-- **Practice in the twin.** A recovery model that has only seen recordings of those programs lifts the normal jobs from 61 to 82 % and the stuck starts from 22 to 64 %.
-- **Ways out teach something that more normal jobs do not teach.** The same number of minutes of normal jobs: 42 % of the stuck starts. Full system: 69 %.
+- **A recovery model that has only seen those programs in the twin** lifts the normal jobs from 61 to 82 % and the stuck starts from 22 to 64 %.
+- **The same number of minutes of normal jobs** teaches less: 42 % of the stuck starts. Full system: 69 %.
 
-**What did not work, and what we changed**
+### Do rounds of work on the robot make it better?
 
-Four rounds of work on the robot brought nothing at first: 82 % of the normal jobs before, 80 % after. So we added a step of our own, **homework**: after every round each failed try of the recovery model is set up again in the twin, in many variations, and practised there. In a second experiment with new starts the same four rounds then helped. (Two small repairs were made at the same time, so it is not proven that homework alone did it.)
+Not at first: 82 % of the normal jobs before, 80 % after. So we added **homework**: every failed try of the recovery model is set up again in the twin and practised there. In the second experiment, in the same older world, the four rounds then helped: normal jobs from 83 to 89 %, stuck starts from 67 to 81 %. (Two small repairs were made at the same time, so it is not proven that homework alone did it.)
 
-![Two charts: jobs finished before and after four rounds with homework. Normal jobs 83 to 89 percent, stuck starts 67 to 81 percent](docs/pictures/homework.png)
-
-**What still does not work**
+### What still does not work
 
 - The person is needed almost as often in the last round as in the first (22 % of the jobs).
 - The recovery model stays behind the programs it learned from. Whoever only wants this robot to work should keep the programs.
+@@STILL@@
 
 | pass mark, fixed before | result | |
 |---|---|---|
-| 15 points more normal jobs than the first model | 19.4 ± 8.8 more | passed |
-| in the last round the person helps at most half as often as in the first | equally often | **missed** |
-| 10 points more stuck starts than with the same minutes of normal jobs | 26.7 ± 17.3 more | passed |
-| at most 3 points worse when nobody disturbs | 23.8 ± 21.9 better | passed |
-| with homework: the person helps at most half as often | 24 % of the jobs, then 22 % | **missed** |
-| with homework: the rounds bring at least 5 points | 9.3 ± 6.0 more | passed |
+| 1. 15 points more normal jobs than the first model | 19.4 ± 8.8 more | passed |
+| 2. In the last round the person helps at most half as often as in the first | equally often | **missed** |
+| 3. 10 points more stuck starts than with the same minutes of normal jobs | 26.7 ± 17.3 more | passed |
+| 4. At most 3 points worse when nobody disturbs | 23.8 ± 21.9 better | passed |
+| 5. With homework: the person helps at most half as often | 24 % of the jobs, then 22 % | **missed** |
+| 6. With homework: the rounds bring at least 5 points | 9.3 ± 6.0 more | passed |
+@@MARKS@@
 
 All tables, the reasons, and the limits: [docs/RESULTS.md](docs/RESULTS.md)
-
-How it was measured, what was fixed before, and what went wrong on the way: [docs/PASS_MARKS.md](docs/PASS_MARKS.md)
 
 ## Use your own
 
@@ -95,13 +101,16 @@ How it was measured, what was fixed before, and what went wrong on the way: [doc
 | let a vision-language model be the monitor | `recovery-loop watch --eyes qwen3-vl:4b` |
 | train a large robot model on the recordings | `recovery-loop export` writes LeRobot datasets with two cameras, see [docs/DATA.md](docs/DATA.md) |
 | fit the twin to another "robot" | change `ROBOT_WORLD` in `twin.py`, then `recovery-loop fit` |
+| try another bulb | `Bulb` in `glass.py`: weight, thickness and strength of the glass. `Physics(bulb="plastic")` never breaks |
 | add your own way out | put a file with `INSTRUCTION` and `way_out(h)` into `recovery_loop/skills/found/` and name it in `plan.json` there |
 
 ## Files
 
 ```
 recovery_loop/
-  world.py      the table, the arm, the bulb and the lamp (MuJoCo)
+  world.py      the bench, the arm, the bulb and the lamp (MuJoCo)
+  glass.py      when does the bulb break?       shards.py   its pieces, for the pictures
+  reward.py     what a result is worth          practice.py learning from broken bulbs
   robot.py      one decision, what the robot sees and feels
   twin.py       the "robot world" and our copy of it
   fit.py        makes the copy match
@@ -112,11 +121,12 @@ recovery_loop/
   policy.py     the two small networks
   loop.py       stations, monitor, models, person: one round
   campaign.py   one complete repeat             exam.py, scores.py   tests and tables
+  penalty.py    the third experiment: broken bulbs with and without the penalty
   export.py     LeRobot datasets                watch.py  films
   trained/      the models of one repeat, for watching
 tests/          pytest
-tools/          the charts in this file, the learning curve, and the second experiment
-docs/           how it was done, results, data
+tools/          the charts in this file, the second experiment, how hard is a hit, which unknown matters most
+docs/           how it was done, results, data, how real it is
 ```
 
 ## Thanks
