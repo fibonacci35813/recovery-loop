@@ -65,7 +65,7 @@ Four complete repeats, each with its own recordings, trainings and tests. In the
 
 **What did not work, and what we changed**
 
-Four rounds of work on the robot brought nothing at first: 82 % of the normal jobs before, 80 % after. So we added a step of our own, **homework**: after every round each failed try of the recovery model is set up again in the twin, in many variations, and practised there. In a second experiment with new starts the same four rounds then helped:
+Four rounds of work on the robot brought nothing at first: 82 % of the normal jobs before, 80 % after. So we added a step of our own, **homework**: after every round each failed try of the recovery model is set up again in the twin, in many variations, and practised there. In a second experiment with new starts the same four rounds then helped. (Two small repairs were made at the same time, so it is not proven that homework alone did it.)
 
 ![Two charts: jobs finished before and after four rounds with homework. Normal jobs 83 to 89 percent, stuck starts 67 to 81 percent](docs/pictures/homework.png)
 
