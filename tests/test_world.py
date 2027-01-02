@@ -3,7 +3,7 @@ import numpy as np
 from conftest import crooked
 
 from recovery_loop.person import Person
-from recovery_loop.robot import Try, rot, unrot
+from recovery_loop.robot import Try, hand_rot, rot, unrot
 from recovery_loop.skills.moves import Hand
 from recovery_loop.twin import twin
 from recovery_loop.world import PITCH, TURNS
@@ -67,3 +67,17 @@ def test_rotations():
         v = r.normal(size=3)
         v *= r.uniform(0, 3) / np.linalg.norm(v)
         assert np.allclose(unrot(rot(v)), v, atol=1e-6)
+
+
+def test_the_hand_knows_how_far_it_is_turned():
+    """also beyond half a turn, where the picture alone cannot tell. And turning to a place makes no detour"""
+    y = Try(twin(), 1)
+    h = Hand(y, 60)
+    h.to([.5, .1, .25], hand_rot([0, 0], 0.))
+    for turn in (1.5, -1.7, 0., 3.4):
+        seen = [h.look().turn]
+        n = y.n
+        h.turn_to(turn)
+        seen.append(h.look().turn)
+        assert abs(seen[1] - turn) < .12
+        assert y.n - n < abs(seen[1] - seen[0]) / .25 + 8

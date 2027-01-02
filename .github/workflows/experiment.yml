@@ -1,0 +1,48 @@
+# The full experiment on GitHub's computers, six repeats next to each other. It never starts by itself:
+# on GitHub open "Actions", choose "experiment", press "Run workflow". About an hour. The results can be downloaded there afterwards.
+name: experiment
+on:
+  workflow_dispatch:
+    inputs:
+      first:
+        description: number of the first repeat (new numbers mean new starts, new mistakes, new tests)
+        default: "20"
+jobs:
+  repeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        k: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e .
+      - run: recovery-loop run --repeats 1 --first $((${{ inputs.first }} + ${{ matrix.k }})) --out runs/full
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repeat-${{ matrix.k }}
+          path: runs/full
+  scores:
+    needs: repeat
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e .
+      - uses: actions/download-artifact@v4
+        with:
+          path: runs/full
+          merge-multiple: true
+      - run: recovery-loop scores runs/full | tee $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scores
+          path: runs/full/scores.*

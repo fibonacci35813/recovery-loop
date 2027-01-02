@@ -67,6 +67,8 @@ How good is that? So far there was one small test, with Claude as the vision-lan
 
 For every kind of trouble a language model gets a description of the moments and a list of moves it may use. It writes a short program. The program runs on 60 % of the moments, the language model reads what happened, and improves it. In the end the program is tested on the other 40 %. `agent.py`, `discover.py`
 
+Every program comes with a small test, `finished`, that says whether its way out is really done. We forgot that at first, and it was the biggest mistake of the night: a robot that has lost its grip stands in a scene that is in order all the time, so doing nothing counted as a success.
+
 If an old program already solves a new kind of trouble, it is taken over. That happened: four programs are enough for six kinds of trouble. All attempts, also the bad ones, are in [skill_log](skill_log).
 
 Here the language model was Claude, in a chat, through the text-file way (`--brain files`).

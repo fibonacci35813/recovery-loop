@@ -35,7 +35,7 @@ The ranges are calculated over the six repeats (Student's t), not over single jo
 Development went on with other start numbers (0 to 7,000 and 100,000 to 100,700, while the repeats use numbers from 10 million up). What was learned there and is now fixed:
 
 - A model that copies a program also copies its pauses, and then stands still for ever. Of every pause only the last half second is now used for learning, and the moment for closing the fingers is moved forward a little (`recording.py`).
-- The plans of the last 8 decisions are averaged, not only the last 3 (`policy.py`). On 52 stuck moments of the robot world the recovery model that had only seen the twin then helped in 32 instead of 15. The programs helped in 46.
+- The plans of the last 8 decisions are averaged, not only the last 3 (`policy.py`). On 52 stuck moments of the robot world the recovery model that had only seen the twin then helped in 32 instead of 15. The programs helped in 46. (Counted with the check that later turned out to be too kind, see the end.)
 - Letting the recovery model practise in the twin, with the program taking over in the middle, did not help and was dropped.
 
 Which repeats count: numbers 0 to 5. If a mistake in the code makes a change necessary after they have started, all of them are thrown away and run again with new numbers, and that is written down here.

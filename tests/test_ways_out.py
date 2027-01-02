@@ -52,6 +52,20 @@ def test_a_normal_start_is_in_order():
     assert workable(v) and not Rules(read_plan()).trouble(v).step_in
 
 
+def test_nothing_done_is_not_a_success():
+    """a robot that only has to take hold of the bulb stands in a scene that is workable all the time. Doing nothing must not count as a way out"""
+    from recovery_loop.robot import Try
+    from recovery_loop.twin import twin
+    z = "Take a new grip on the bulb."
+    y, rules = Try(twin(), 2), Rules(read_plan())
+    assert workable(View(y)) and not rules.restored(View(y), z)
+    assert run(y, z) and rules.restored(View(y), z)
+
+
+def test_every_way_out_says_when_it_is_done():
+    assert all(s.finished for s in library([os.path.join(HERE, "known")]).values())
+
+
 def test_the_guard():
     for name in os.listdir(os.path.join(HERE, "known")):
         if name.endswith(".py"):
