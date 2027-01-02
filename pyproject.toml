@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "recovery-loop"
 version = "0.1.0"
-description = "Find a robot's own failures in simulation, record the way out, retrain, repeat. A laptop-size take on the Recova loop."
+description = "Find a robot's own failures in simulation, record the way out, retrain, repeat. Runs on a laptop."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["mujoco>=3.2", "numpy>=1.26", "torch>=2.2"]

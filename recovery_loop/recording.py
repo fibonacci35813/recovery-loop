@@ -1,7 +1,7 @@
 """Recordings: what was sensed, where the hand was, what was decided, and the full pose of the scene.
 
 Because the pose of everything is kept, pictures can be drawn later from any camera.
-Every recording also carries its history (where it comes from), as in the Recova paper:
+Every recording also carries its history (where it comes from):
 
     source       "twin job", "twin way out", "success", "expand", "recover", "auto", "homework" or "failed"
     instruction  the sentence the robot was given

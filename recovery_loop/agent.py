@@ -1,6 +1,6 @@
 """A language model writes the ways out.
 
-The loop, as in the Recova paper: show the model a kind of failure, let it write a program, run that program in the twin on
+The loop: show the model a kind of failure, let it write a program, run that program in the twin on
 many moments of this kind, tell it what happened, let it improve the program. A program is kept if it brings back a workable
 scene often enough, also on moments it was not developed on.
 

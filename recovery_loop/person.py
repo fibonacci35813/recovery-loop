@@ -1,7 +1,7 @@
 """The stand-in person.
 
-In the Recova paper a person with a second pair of robot arms shows the job, or takes over when
-the robot is lost. We have no person in the simulation, so a script plays that part. It sees the
+Somebody has to show the job, and take over when the robot is lost. With a real robot that is a person
+who moves the arm. We have no person in the simulation, so a script plays that part. It sees the
 TRUE state of the simulation (also whether the thread is jammed), which a robot model never does.
 
 It has no memory. Every tenth of a second it looks at where things are and makes the next move,

@@ -1,6 +1,6 @@
 """Step 4 of the loop: several robot stations work, get stuck, get out, and everything that was learned goes into the next round.
 
-This is Algorithm 1 of the Recova paper, adapted to a job that lasts 30 seconds instead of three minutes:
+What happens in every job, and after every round:
 
     until the job is done:
         the task model works. The monitor looks twice a second.
@@ -37,14 +37,14 @@ from .world import Physics
 
 @dataclass
 class Rulebook:
-    """the numbers of the loop. In brackets: the paper, whose jobs are six times longer"""
-    look: int = 5                     # decisions between two looks of the monitor: 0.5 s (10 s, because a large model needs 5 s to answer)
-    attempt: int = 600                # longest attempt: 60 s (180 s)
-    way_out: int = 250                # longest way out: 25 s (50 s)
-    patience: int = 2                 # after so many interventions in one job the person does the rest (2)
-    stations: int = 4                 # robots working at the same time (4)
+    """the numbers of the loop"""
+    look: int = 5                     # decisions between two looks of the monitor: 0.5 s
+    attempt: int = 600                # longest attempt: 60 s
+    way_out: int = 250                # longest way out: 25 s
+    patience: int = 2                 # after so many interventions in one job the person does the rest
+    stations: int = 4                 # robots working at the same time
     jobs: int = 10                    # jobs per station and round
-    rounds: int = 4                   # (4)
+    rounds: int = 4
     enough: int = 20                  # recordings of a way out before the recovery model may use it
     knocks: float = 1.0               # share of jobs in which the arm gets knocked once
 

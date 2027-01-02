@@ -1,4 +1,4 @@
-"""The monitor watches the robot and answers the four questions of the Recova paper:
+"""The monitor watches the robot and answers four questions:
 
     need()       what must the scene look like when the job is done?
     done()       is the job done?

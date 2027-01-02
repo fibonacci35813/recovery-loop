@@ -1,6 +1,6 @@
 """Writes recordings as a LeRobot dataset (format v3.0), with pictures from two cameras.
 
-Two datasets come out, as in the paper: one for the task model, one for the recovery model. Every recording carries its
+Two datasets come out: one for the task model, one for the recovery model. Every recording carries its
 history: where it comes from, which sentence belongs to it, who was driving, what was wrong before, round and station.
 
 This file writes the format by itself, so LeRobot need not be installed. What it writes was opened with LeRobot 0.7.1
