@@ -1,0 +1,187 @@
+{
+ "codebase_version": "v3.0",
+ "robot_type": "franka_panda_mujoco",
+ "total_episodes": 16,
+ "total_frames": 1386,
+ "total_tasks": 4,
+ "chunks_size": 1000,
+ "data_files_size_in_mb": 100,
+ "video_files_size_in_mb": 200,
+ "fps": 10,
+ "splits": {
+  "train": "0:16"
+ },
+ "data_path": "data/chunk-{chunk_index:03d}/file-{file_index:03d}.parquet",
+ "video_path": "videos/{video_key}/chunk-{chunk_index:03d}/file-{file_index:03d}.mp4",
+ "features": {
+  "observation.state": {
+   "dtype": "float32",
+   "shape": [
+    17
+   ],
+   "names": [
+    "joint 1",
+    "joint 2",
+    "joint 3",
+    "joint 4",
+    "joint 5",
+    "joint 6",
+    "joint 7",
+    "finger gap",
+    "command x",
+    "command y",
+    "command z",
+    "command axis xx",
+    "command axis xy",
+    "command axis xz",
+    "command axis yx",
+    "command axis yy",
+    "command axis yz"
+   ]
+  },
+  "observation.readings": {
+   "dtype": "float32",
+   "shape": [
+    40
+   ],
+   "names": [
+    "hand from lamp x",
+    "hand from lamp y",
+    "hand from lamp z",
+    "hand from grip x",
+    "hand from grip y",
+    "hand from grip z",
+    "bulb from lamp x",
+    "bulb from lamp y",
+    "bulb from lamp z",
+    "bulb from lamp x fine",
+    "bulb from lamp y fine",
+    "bulb from lamp z fine",
+    "hand from grip x fine",
+    "hand from grip y fine",
+    "hand from grip z fine",
+    "bulb axis x",
+    "bulb axis y",
+    "bulb axis z",
+    "hand points x",
+    "hand points y",
+    "hand points z",
+    "fingers along x",
+    "fingers along y",
+    "fingers along z",
+    "wrist angle",
+    "hand behind command x",
+    "hand behind command y",
+    "hand behind command z",
+    "finger gap",
+    "fingers told to close",
+    "bulb turned in 0.5 s",
+    "hand turned in 0.5 s",
+    "bulb rose in 0.5 s",
+    "hand rose in 0.5 s",
+    "wrist torque",
+    "holder from hand x",
+    "holder from hand y",
+    "bulb from holder x",
+    "bulb from holder y",
+    "bulb height"
+   ]
+  },
+  "action": {
+   "dtype": "float32",
+   "shape": [
+    7
+   ],
+   "names": [
+    "move x",
+    "move y",
+    "move z",
+    "turn x",
+    "turn y",
+    "turn z",
+    "fingers closed"
+   ]
+  },
+  "observation.images.front": {
+   "dtype": "video",
+   "shape": [
+    128,
+    128,
+    3
+   ],
+   "names": [
+    "height",
+    "width",
+    "channels"
+   ],
+   "info": {
+    "video.height": 128,
+    "video.width": 128,
+    "video.codec": "h264",
+    "video.pix_fmt": "yuv420p",
+    "video.fps": 10,
+    "video.channels": 3,
+    "has_audio": false,
+    "is_depth_map": false
+   }
+  },
+  "observation.images.wrist": {
+   "dtype": "video",
+   "shape": [
+    128,
+    128,
+    3
+   ],
+   "names": [
+    "height",
+    "width",
+    "channels"
+   ],
+   "info": {
+    "video.height": 128,
+    "video.width": 128,
+    "video.codec": "h264",
+    "video.pix_fmt": "yuv420p",
+    "video.fps": 10,
+    "video.channels": 3,
+    "has_audio": false,
+    "is_depth_map": false
+   }
+  },
+  "timestamp": {
+   "dtype": "float32",
+   "shape": [
+    1
+   ],
+   "names": null
+  },
+  "frame_index": {
+   "dtype": "int64",
+   "shape": [
+    1
+   ],
+   "names": null
+  },
+  "episode_index": {
+   "dtype": "int64",
+   "shape": [
+    1
+   ],
+   "names": null
+  },
+  "index": {
+   "dtype": "int64",
+   "shape": [
+    1
+   ],
+   "names": null
+  },
+  "task_index": {
+   "dtype": "int64",
+   "shape": [
+    1
+   ],
+   "names": null
+  }
+ }
+}

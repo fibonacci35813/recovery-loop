@@ -16,6 +16,7 @@ import argparse
 import collections
 import glob
 import os
+import random
 import sys
 import time
 
@@ -139,7 +140,7 @@ def run(a):
     from .scores import save
     out = a.out or "runs/full"
     os.makedirs(out, exist_ok=True)
-    spread_out(range(a.first, a.first + a.repeats), believed(), Plan(), Rulebook(), out)
+    spread_out(range(a.first, a.first + a.repeats), believed(), Plan(homework=a.homework), Rulebook(), out)
     print(open(save(out)).read())
 
 
@@ -167,8 +168,9 @@ def export(a):
     out = a.out or os.path.join(folder, "lerobot")
     cams = () if a.no_pictures else ("front", "wrist")
     for name, R in (("task", task), ("recovery", rec)):
-        if a.each:                                                  # the same number of every kind
+        if a.each:                                                  # the same number of every kind, mixed over all repeats
             n = collections.Counter()
+            random.Random(0).shuffle(R)
             R = [r for r in R if (n.update([(r.about["source"], r.about["instruction"])]) or n[r.about["source"], r.about["instruction"]] <= a.each)]
         if R:
             write(R[:a.most] if a.most else R, os.path.join(out, name), cams, a.size, shadows=a.shadows)
@@ -206,6 +208,7 @@ def main(argv=None):
     q = add("run", run, "the full experiment")
     q.add_argument("--repeats", type=int, default=6)
     q.add_argument("--first", type=int, default=0, help="number of the first repeat")
+    q.add_argument("--homework", type=int, default=160, help="recordings in the twin after every round, of what the recovery model could not do. 0: as in the first experiment")
     q.add_argument("--out")
     q = add("scores", scores, "tables with ranges")
     q.add_argument("run", nargs="?", help="folder of the run, default: the last one")
@@ -214,7 +217,7 @@ def main(argv=None):
     q.add_argument("--run", help="folder of a run of yours, for example runs/quick. Default: the trained models that came with the project")
     q.add_argument("--repeat", type=int, help="which repeat, default: the first one")
     q.add_argument("--who", default="after the rounds + recovery model, then programs", help="which of the trained systems")
-    q.add_argument("--seed", type=int, default=4, help="start of the job")
+    q.add_argument("--seed", type=int, default=36, help="start of the job")
     q.add_argument("--calm", action="store_true", help="no knock")
     q.add_argument("--person", action="store_true", help="the stand-in person helps")
     q.add_argument("--live", action="store_true", help="in a window instead of a film")

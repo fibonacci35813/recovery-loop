@@ -33,7 +33,7 @@ class Plan:
     explore: int = 250                # jobs in the twin to find mistakes
     first: int = 100                  # recordings of the best way out per kind of trouble
     second: int = 20                  # recordings of every other way out per kind of trouble
-    homework: int = 0                 # recordings in the twin after every round, of what the recovery model could not do on the robot
+    homework: int = 160               # recordings in the twin after every round, of what the recovery model could not do on the robot
     steps: int = 6000                 # training steps of every model
     everyday: int = 40                # test starts
     stuck: int = 30
@@ -42,7 +42,7 @@ class Plan:
     only: tuple = ()                  # test only these contestants
 
 
-SMALL = Plan(normal=16, explore=40, first=8, second=3, steps=1500, everyday=6, stuck=4, calm=4, rivals=False)
+SMALL = Plan(normal=16, explore=40, first=8, second=3, homework=10, steps=1500, everyday=6, stuck=4, calm=4, rivals=False)
 SMALL_BOOK = Rulebook(stations=2, jobs=3, rounds=2, enough=5)
 
 

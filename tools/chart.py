@@ -1,8 +1,9 @@
-"""Draws the two charts of the results (needs matplotlib).
+"""Draws the charts of the results (needs matplotlib).
 
     python tools/chart.py results docs/pictures
 
-results.png: how many jobs everybody finishes. rounds.png: the person's help round by round, and the learning curve of the recovery model."""
+results.png: how many jobs everybody finishes. rounds.png: the person's help round by round, and the learning curve of the recovery model.
+homework.png: the second experiment, before and after the four rounds."""
 import json
 import os
 import sys
@@ -97,6 +98,29 @@ def rounds(S, curve, dst):
     fig.savefig(dst, dpi=150, facecolor="white", bbox_inches="tight", pad_inches=.15)
 
 
+def homework(S, dst):
+    fig, axes = plt.subplots(1, 2, figsize=(11.2, 3.9), constrained_layout=True)
+    before, after = S["exam"]["first model + recovery model"], S["exam"]["after the rounds + recovery model"]
+    for ax, test, title in zip(axes, ("everyday", "stuck"), ("Normal jobs, the arm is bumped once", "Starts in which the robot is already stuck")):
+        a, b = before[test], after[test]
+        for x, y in zip(a, b):
+            ax.plot([0, 1], [x, y], color=GRAY, lw=1.6, marker="o", ms=6, mec="white", mew=1.2, zorder=2)
+        m = [float(np.mean(a)), float(np.mean(b))]
+        ax.plot([0, 1], m, color=BLUE, lw=3, marker="o", ms=10, mec="white", mew=1.8, zorder=3)
+        for x, y, side, dx in ((0, m[0], "right", -14), (1, m[1], "left", 14)):
+            ax.annotate(f"{y:.0f} %", (x, y), textcoords="offset points", xytext=(dx, 0), ha=side, va="center", color=INK, fontweight="bold")
+        ax.set_xlim(-.45, 1.45)
+        ax.set_ylim(40, 103)
+        ax.set_yticks([40, 60, 80, 100])
+        ax.set_xticks([0, 1], ["before the rounds", "after four rounds with homework"])
+        ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f} %")
+        ax.grid(axis="y", color=LINE, lw=1)
+        ax.set_title(title, loc="left", fontsize=12.5, color=INK, pad=10)
+    bare(*axes)
+    fig.text(.005, -.05, f"Jobs finished without help, in simulation. Blue: mean of {S['repeats']} repeats. Gray: the single repeats. The scale starts at 40 %.", color=SOFT, fontsize=10)
+    fig.savefig(dst, dpi=150, facecolor="white", bbox_inches="tight", pad_inches=.15)
+
+
 if __name__ == "__main__":
     src, dst = sys.argv[1:3]
     look()
@@ -105,3 +129,6 @@ if __name__ == "__main__":
     f = os.path.join(src, "learning_curve.json")
     if os.path.exists(f):
         rounds(S, json.load(open(f)), os.path.join(dst, "rounds.png"))
+    f = os.path.join(src, "homework", "scores.json")
+    if os.path.exists(f):
+        homework(json.load(open(f)), os.path.join(dst, "homework.png"))

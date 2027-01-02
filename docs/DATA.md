@@ -1,5 +1,30 @@
 # The recordings
 
+## Look at some
+
+A small sample is in this repository, in the LeRobot format with two cameras: `data/sample/recovery` (16 recordings: every way out once from every source) and `data/sample/task` (3 recordings of the job).
+
+```python
+from lerobot.datasets.lerobot_dataset import LeRobotDataset
+d = LeRobotDataset("local/recovery", root="data/sample/recovery")
+print(d.meta.episodes[0]["source"], d.meta.episodes[0]["tasks"], d[0]["observation.images.wrist"].shape)
+```
+
+## What came together in the two experiments
+
+| | recordings | minutes |
+|---|---|---|
+| ways out, by programs in the twin, before the rounds | 1,957 | 251 |
+| ways out, by programs in the twin, as homework | 2,435 | 416 |
+| ways out, by the stand-in person in the robot world | 180 | 37 |
+| ways out, by the recovery model itself in the robot world | 379 | 42 |
+| jobs, by the person in the twin | 157 | 78 |
+| jobs or ends of jobs, by the task model in the robot world | 1,899 | 515 |
+| ends of jobs, by the person in the robot world | 136 | 62 |
+| failed tries, kept for looking at | 1,975 | 405 |
+
+Together 350 MB, too much for this repository. `recovery-loop run` makes new ones, with other start numbers if you like (`--first`).
+
 ## Where they come from
 
 | `source` | who moves the hand | sentence | used to train |

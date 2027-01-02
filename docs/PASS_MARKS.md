@@ -82,3 +82,7 @@ So three things are changed:
 6. The rounds are worth it: on normal jobs and stuck starts together (70 per repeat) the full system after the rounds finishes at least 5 points more than the first model with the first recovery model, and the 95 % range stays above zero.
 
 Known before this was written: on 48 development jobs per repeat, homework from one batch of failures changed the finished jobs from 36 to 44 (repeat 11), from 38 to 43 (repeat 10) and from 41 to 40 (repeat 12).
+
+## 13:08: the outcome of the second experiment
+
+Mark 6 is passed (9.3 ± 6.0 points), mark 5 is missed (24 % of the jobs in round 1, 22 % in round 4). See [RESULTS.md](RESULTS.md). Homework is now the normal case in `recovery-loop run`. The loop of the first experiment: `recovery-loop run --homework 0`.

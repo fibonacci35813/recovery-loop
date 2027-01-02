@@ -31,6 +31,7 @@ It is not made or checked by the authors.
 | After a way out the robot goes back to its start position and begins again | It carries on from where it is, for example with the bulb already in the hole | Saves work that is already done |
 | Training goes on from the last version of the model | Training starts from zero after every round, because it takes about a minute | Simpler, and nothing old can hide in the models |
 | Jobs of up to three minutes, the monitor looks every 10 seconds | Jobs of half a minute, the rules look twice a second | |
+| The twin is used again when a new kind of trouble needs a new program | In the second experiment it is used after every round: every failed try of the recovery model is practised there, with the program that already exists | In our tests the rounds helped only with this, see [RESULTS.md](RESULTS.md) |
 | Programs also take over when the recovery model has used up its time (in the paper's simulation tests) | Tested as a contestant of its own | |
 
 One more simplification: the screw thread is a rule, not real contact. A bulb that leans more than 3 degrees when the thread catches gets jammed, and comes free when it is turned back. See the top of [world.py](../recovery_loop/world.py).

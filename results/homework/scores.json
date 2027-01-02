@@ -1,0 +1,187 @@
+{
+ "repeats": 4,
+ "exam": {
+  "first model + recovery model": {
+   "everyday": [
+    85.0,
+    77.5,
+    82.5,
+    87.5
+   ],
+   "stuck": [
+    90.0,
+    53.333333333333336,
+    70.0,
+    53.333333333333336
+   ],
+   "calm": [
+    90.0,
+    75.0,
+    85.0,
+    85.0
+   ]
+  },
+  "after the rounds + recovery model": {
+   "everyday": [
+    95.0,
+    85.0,
+    92.5,
+    82.5
+   ],
+   "stuck": [
+    90.0,
+    76.66666666666667,
+    73.33333333333333,
+    83.33333333333334
+   ],
+   "calm": [
+    100.0,
+    95.0,
+    90.0,
+    95.0
+   ]
+  }
+ },
+ "rounds": [
+  {
+   "round": 1,
+   "done_without_person": [
+    75.625,
+    5.004911077714901
+   ],
+   "done_at_once": [
+    57.5,
+    15.575015115027442
+   ],
+   "person_needed": [
+    24.375,
+    5.004911077714901
+   ],
+   "person_seconds_per_job": [
+    14.700000000000001,
+    6.906968166038315
+   ],
+   "ways_out_by_model": 101,
+   "ways_out_by_model_worked": 63
+  },
+  {
+   "round": 2,
+   "done_without_person": [
+    75.625,
+    13.141810880893344
+   ],
+   "done_at_once": [
+    61.25,
+    17.935540891853062
+   ],
+   "person_needed": [
+    24.375,
+    13.141810880893344
+   ],
+   "person_seconds_per_job": [
+    12.55,
+    11.90418195355453
+   ],
+   "ways_out_by_model": 85,
+   "ways_out_by_model_worked": 46
+  },
+  {
+   "round": 3,
+   "done_without_person": [
+    78.125,
+    5.004911077714901
+   ],
+   "done_at_once": [
+    59.375,
+    20.635777020242454
+   ],
+   "person_needed": [
+    21.875,
+    5.004911077714901
+   ],
+   "person_seconds_per_job": [
+    12.125,
+    6.125349999999999
+   ],
+   "ways_out_by_model": 90,
+   "ways_out_by_model_worked": 58
+  },
+  {
+   "round": 4,
+   "done_without_person": [
+    78.125,
+    17.89875
+   ],
+   "done_at_once": [
+    63.125,
+    10.953180925915236
+   ],
+   "person_needed": [
+    21.875,
+    17.89875
+   ],
+   "person_seconds_per_job": [
+    13.175,
+    11.0360633704158
+   ],
+   "ways_out_by_model": 85,
+   "ways_out_by_model_worked": 51
+  }
+ ],
+ "marks": [
+  {
+   "mark": "5. Jobs in which the person had to help: last round against first round",
+   "value": 89.7,
+   "half": null,
+   "passed": false,
+   "rule": "in the last round at most half (50 %) of the first round"
+  },
+  {
+   "mark": "6. Everyday jobs and stuck starts together: after the rounds against before the rounds, both with their recovery model",
+   "value": 9.3,
+   "half": 6.0,
+   "passed": true,
+   "rule": "at least 5 points better, and the 95 % range stays above zero"
+  }
+ ],
+ "gaps": {
+  "first model + recovery model": {
+   "everyday": {
+    "points": 5.6,
+    "half": 11.4,
+    "better_in": 3,
+    "of": 4,
+    "every": [
+     10.0,
+     7.5,
+     10.0,
+     -5.0
+    ]
+   },
+   "stuck": {
+    "points": 14.2,
+    "half": 23.5,
+    "better_in": 3,
+    "of": 4,
+    "every": [
+     0.0,
+     23.3,
+     3.3,
+     30.0
+    ]
+   },
+   "calm": {
+    "points": 11.2,
+    "half": 10.0,
+    "better_in": 4,
+    "of": 4,
+    "every": [
+     10.0,
+     20.0,
+     5.0,
+     10.0
+    ]
+   }
+  }
+ }
+}

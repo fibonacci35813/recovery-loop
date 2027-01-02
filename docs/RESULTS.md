@@ -1,9 +1,13 @@
 # Results
 
-Four complete repeats (numbers 10 to 13) from the morning of 2 January 2027. Each one made its own recordings, trained its own models and had its own tests. Six were planned, the time was enough for four.
-All numbers: [results/scores.md](../results/scores.md) and [results/scores.json](../results/scores.json). What counted as passed was fixed before: [PASS_MARKS.md](PASS_MARKS.md).
+Two experiments on one day, 2 January 2027. What counted as passed was written down before each of them: [PASS_MARKS.md](PASS_MARKS.md).
+
+1. **The loop as in the paper.** Four complete repeats (numbers 10 to 13). Each one made its own recordings, trained its own models and had its own tests. Six were planned, the time was enough for four. All numbers: [results/scores.md](../results/scores.md)
+2. **With homework between the rounds.** The four rounds once more, with new jobs and new tests (numbers 110 to 113). All numbers: [results/homework/scores.md](../results/homework/scores.md)
 
 **Everything is simulated.** "Robot" means the second simulation with the different physics.
+
+# First experiment
 
 ## The tests
 
@@ -76,6 +80,51 @@ We looked at the recordings after the tests were over. Three things stand out.
 | all troubles together | 47 % | 58 % | 65 % | 73 % | 75 % | 85 % |
 
 And that is where it hurts: of the normal jobs that the full system did not finish, half ended with the bulb on the table.
+
+# Second experiment: homework
+
+After the first experiment three things were changed ([PASS_MARKS.md](PASS_MARKS.md) says why):
+
+1. **Homework.** Every try of the recovery model that failed on the robot is set up again in the twin, in many small variations, and the program shows what to do. That gives up to 160 new recordings after every round, 2,435 in all four repeats, without any time on the robot.
+2. Standing the bulb up counts as done only when the hand is upright again.
+3. The fingertips are never sent outside a box around the table.
+
+The first models and the first recovery models are those of repeats 10 to 13. All jobs in the rounds and all test starts are new.
+
+| who works, both under the new rules | normal jobs, one knock | stuck starts | normal jobs, no knock |
+|---|---|---|---|
+| before the rounds: first model + first recovery model | 83 ± 7 | 67 ± 28 | 84 ± 10 |
+| after four rounds with homework: both new models | **89 ± 9** | **81 ± 12** | **95 ± 6** |
+
+![chart](pictures/homework.png)
+
+| | needed | result | |
+|---|---|---|---|
+| 5. The person has to help less | in round 4 at most half as often as in round 1 | 24 % of the jobs in round 1, 22 % in round 4 | **missed** |
+| 6. The rounds are worth it, normal jobs and stuck starts together | 5 points more than before the rounds, range above zero | 9.3 ± 6.0 more | passed |
+
+**Now the rounds bring something.** The same calculation for the first experiment gives 1.1 ± 12.4 points. But this does not show which of the three changes did it, because all three came at once.
+
+**The homework did what it was meant to do, and not more.** Most failed tries were about fallen bulbs, so most of the homework was about them as well. Here is how often the first try of the recovery model worked in the tests, before and after the rounds:
+
+| first try | first experiment | second experiment |
+|---|---|---|
+| stand the fallen bulb up | 41 % → 40 % | 45 % → **65 %** |
+| lift the bulb off the rim | 59 % → 41 % | 72 % → 48 % |
+| take a new grip | 60 % → 64 % | 63 % → 54 % |
+| set the crooked bulb straight | 53 % → 29 % | 31 % → 34 % |
+
+(After the rounds the robot gets stuck less often, in a third of the jobs instead of half of them, and in other moments. So "before" and "after" are not the same moments.)
+
+**The person is still needed.** During the rounds the recovery model has one single try, then the person steps in. That one try works in about 60 % of the cases, in the first round and in the last.
+
+## What we would try next
+
+- Let the program help on the robot before the person is called. In the tests the programs solve 95 % of the stuck starts.
+- Give every way out its share of the homework, so that the recovery model does not get worse at one thing while it learns another.
+- Train several networks and take the mean of their plans. A lot of luck is in every single training.
+
+# Limits
 
 ## What these numbers do not say
 
