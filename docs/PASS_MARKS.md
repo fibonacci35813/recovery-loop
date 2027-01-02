@@ -89,7 +89,7 @@ Mark 6 is passed (9.3 ± 6.0 points), mark 5 is missed (24 % of the jobs in roun
 
 # The third experiment: bulbs that break
 
-## 2 January 2027, 16:25: written before the first repeat was started
+## 2 January 2027, 16:05: written before the first repeat was started
 
 Since the first two experiments the world has become more real. The bulb is made of glass and breaks when a hit is too hard for it (`glass.py`). It weighs 33 g instead of 60 g. The bench is 84 × 50 cm with a tiled floor 75 cm below it, so a bulb can roll off. A broken bulb costs −10, ten times what a finished job brings (`reward.py`), and the recovery model practises in the twin before it goes on the robot (`practice.py`). The numbers of the first two experiments belong to the old world.
 

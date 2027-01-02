@@ -47,7 +47,7 @@ class Recording:
         """add the last moment (nothing is decided in it any more) and turn the lists into arrays. worked: was the goal reached? If not given: is the lamp on?"""
         w = y.w
         if w.broken is not None:
-            self.about["broken"] = dict(w.broken, decision=len(self.rows["p"]))
+            self.about["broken"] = dict(w.broken, decision=len(self.rows["p"]), since=round(w.time - w.broken["time"], 3))
             y.log = self
             for _ in range(AFTER):
                 y.go(y.p, y.R, y.closed)                            # the hand stays where it is

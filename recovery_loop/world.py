@@ -139,6 +139,9 @@ def build_model() -> mj.MjModel:
     x0, x1, y1 = BENCH
     for name, size, pos, rgba in (("table", [(x1 - x0) / 2, y1, .02], [(x0 + x1) / 2, 0, -.02], [.78, .69, .57, 1]), ("ground", [3, 3, .05], [.3, 0, FLOOR - .05], [.62, .63, .64, 1])):
         w.add_geom(name=name, type=G.mjGEOM_BOX, size=size, pos=pos, rgba=rgba, friction=[.35, .005, .0004], condim=6, priority=1)
+    for x in (x0 + .03, x1 - .03):                                           # its legs are only there to be seen
+        for y in (-y1 + .03, y1 - .03):
+            w.add_geom(type=G.mjGEOM_BOX, size=[.02, .02, (-FLOOR - .04) / 2], pos=[x, y, (FLOOR - .04) / 2], rgba=[.30, .32, .35, 1], contype=0, conaffinity=0)
 
     holder = w.add_body(name="holder", mocap=True)
     _ring(holder, .018, .022, .022, "holder", [.35, .4, .45, 1], th=.006)
@@ -193,6 +196,7 @@ def build_model() -> mj.MjModel:
     e.data[10] = 1
 
     w.add_camera(name="front", pos=[1.05, -.42, .48], xyaxes=[.55, .835, 0, -.33, .217, .919], fovy=38)
+    w.add_camera(name="room", pos=[1.55, 0.9, 0.3], xyaxes=[-0.575, 0.818, 0.0, -0.352, -0.248, 0.903], fovy=52)      # sees the floor too
     return s.compile()
 
 

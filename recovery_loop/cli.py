@@ -170,15 +170,20 @@ def export(a):
     from .recording import load
     folder = newest(a.run)
     D = [os.path.join(folder, f"repeat_{a.seed}")] if a.seed is not None else sorted(glob.glob(os.path.join(folder, "repeat_*")))
-    task, rec = [], []
+    task, rec, practice = [], [], []
     for d in D:
         for f in sorted(glob.glob(os.path.join(d, "*.npz"))):
+            name = os.path.basename(f)
+            if name.startswith("second_chances_no"):                 # only for the comparison in the third experiment
+                continue
             for r in load(f):
                 s = r.about["source"]
-                (task if s in ("twin job", "success", "expand") else rec if s in ("twin way out", "homework", "recover", "auto") else []).append(r)
+                (practice if name in ("practice.npz", "second_chances.npz") else task if s in ("twin job", "success", "expand") else
+                 rec if s in ("twin way out", "homework", "recover", "auto") else []).append(r)
+    rec += [r for r in practice if r.about["source"] == "second chance"]      # these worked, and the recovery model copies them
     out = a.out or os.path.join(folder, "lerobot")
     cams = () if a.no_pictures else ("front", "wrist")
-    for name, R in (("task", task), ("recovery", rec)):
+    for name, R in (("task", task), ("recovery", rec), ("practice", practice)):
         if a.each:                                                  # the same number of every kind, mixed over all repeats
             n = collections.Counter()
             random.Random(0).shuffle(R)
@@ -238,7 +243,7 @@ def main(argv=None):
     q.add_argument("--calm", action="store_true", help="no knock")
     q.add_argument("--person", action="store_true", help="the stand-in person helps")
     q.add_argument("--live", action="store_true", help="in a window instead of a film")
-    q.add_argument("--camera", default="front", choices=["front", "wrist"])
+    q.add_argument("--camera", default="front", choices=["front", "wrist", "room"], help="room: from further away, so that the floor is in the picture")
     q.add_argument("--fps", type=int, default=25, help="pictures per second. 10 draws faster")
     q.add_argument("--height", type=int, default=720)
     q.add_argument("--eyes", metavar="MODEL", help="let a vision-language model be the monitor, for example qwen3-vl:4b with Ollama")

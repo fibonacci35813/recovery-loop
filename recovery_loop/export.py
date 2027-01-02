@@ -1,7 +1,8 @@
 """Writes recordings as a LeRobot dataset (format v3.0), with pictures from two cameras.
 
-Two datasets come out: one for the task model, one for the recovery model. Every recording carries its
-history: where it comes from, which sentence belongs to it, who was driving, what was wrong before, round and station.
+Three datasets come out. "task" and "recovery" hold what worked, for copying. "practice" holds every try of the recovery model with
+bulbs that break, whether it worked or not, for learning from the reward. Every recording carries its history: where it comes from,
+which sentence belongs to it, who was driving, what was wrong before, how it ended.
 
 This file writes the format by itself, so LeRobot need not be installed. What it writes was opened with LeRobot 0.7.1
 (tests/test_export.py does it again if you have LeRobot).
@@ -10,6 +11,10 @@ What is in every frame (10 per second):
     observation.state           7 joint angles, finger gap, then the last command given to the hand: place (3) and rotation as two axes (6)
     observation.readings        the 40 numbers our own small models get (robot.Senses.NAMES)
     action                      the decision: how far to move (3, metres), how to turn (3, rotation vector, radians), fingers closed (1)
+    next.reward                 what the decision was worth: +1 the goal, -10 a broken bulb (reward.py)
+    next.done                   the end: the goal is reached, the bulb broke, or the time is over. After a break 1.2 seconds more are
+                                recorded, so that the pictures show the pieces. They are all "done", and nothing counts in them any more
+    next.success                the goal is reached
     observation.images.front    a camera beside the table
     observation.images.wrist    a camera on the hand
 """
@@ -26,7 +31,7 @@ from .robot import DECISION, Senses, unrot
 FPS = int(round(1 / DECISION))
 STATE = [f"joint {i}" for i in range(1, 8)] + ["finger gap", "command x", "command y", "command z"] + [f"command axis {a}{b}" for a in "xy" for b in "xyz"]
 ACTION = ["move x", "move y", "move z", "turn x", "turn y", "turn z", "fingers closed"]
-ABOUT = ["source", "by", "reason", "round", "station", "tried"]                    # the history of a recording
+ABOUT = ["source", "by", "reason", "round", "station", "tried", "ended"]           # the history of a recording
 QS = {"q01": .01, "q10": .10, "q50": .50, "q90": .90, "q99": .99}
 
 
@@ -36,7 +41,15 @@ def columns(rec) -> dict:
     state = np.c_[rec.pose[:n, :7], rec.pose[:n, 7:9].sum(1), rec.p[:n], rec.R[:n, :, 0], rec.R[:n, :, 1]]
     turn = np.array([unrot(a @ b.T) for a, b in zip(rec.want_R[:n].astype(float), rec.R[:n].astype(float))]).reshape(n, 3)
     return {"observation.state": state.astype(np.float32), "observation.readings": rec.sense[:n].astype(np.float32),
-            "action": np.c_[rec.want_p[:n] - rec.p[:n], turn, rec.want_closed[:n]].astype(np.float32)}
+            "action": np.c_[rec.want_p[:n] - rec.p[:n], turn, rec.want_closed[:n]].astype(np.float32),
+            "next.reward": rec.reward[:n].astype(np.float32), "next.done": np.arange(n) >= rec.alive - 1,
+            "next.success": (np.arange(n) == n - 1) & bool(rec.about.get("worked", True))}
+
+
+def ended(rec) -> str:
+    """how a recording ended, in words"""
+    b = rec.about.get("broken")
+    return f"the bulb {b['story']} and broke" if b else "it worked" if rec.about.get("worked", True) else "it did not work"
 
 
 def numbers(x, count=None) -> dict:
@@ -95,7 +108,7 @@ def export(recs, folder, cameras=("front", "wrist"), size=256, robot="franka_pan
                 st[key] = picture_numbers(some[c])
                 pics[c] += some[c][::4]
                 row |= {f"videos/{key}/chunk_index": 0, f"videos/{key}/file_index": 0, f"videos/{key}/from_timestamp": at / FPS, f"videos/{key}/to_timestamp": (at + n) / FPS}
-        row |= {k: None if r.about.get(k) is None else str(r.about[k]) for k in ABOUT}
+        row |= {k: None if v is None else str(v) for k, v in ((k, ended(r) if k == "ended" else r.about.get(k)) for k in ABOUT)}
         row |= {f"stats/{k}/{s}": v.tolist() for k, S in st.items() for s, v in S.items()}
         rows.append(row)
         at += n
@@ -120,6 +133,7 @@ def export(recs, folder, cameras=("front", "wrist"), size=256, robot="franka_pan
         return dict(dtype="float32", shape=[len(names)], names=names)
 
     feats = {"observation.state": vector(STATE), "observation.readings": vector(Senses.NAMES), "action": vector(ACTION)}
+    feats |= {k: dict(dtype=t, shape=[1], names=None) for k, t in (("next.reward", "float32"), ("next.done", "bool"), ("next.success", "bool"))}
     for c in cameras:
         feats[f"observation.images.{c}"] = dict(dtype="video", shape=[size, size, 3], names=["height", "width", "channels"],
                                                 info={"video.height": size, "video.width": size, "video.codec": "h264", "video.pix_fmt": "yuv420p", "video.fps": FPS,
