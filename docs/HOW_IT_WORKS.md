@@ -94,7 +94,9 @@ the task model works
     stuck twice in one job        -> the person does the rest        -> "expand"
 ```
 
-After every round both models are trained again: the task model with success + expand, the recovery model with recover + auto. `campaign.py`
+**Homework.** Every try of the recovery model that failed on the robot is set up again in the twin: everything stands where it stood, but with the physics of the twin. The program shows the way out from there, many times and each time a little different: the hand is shifted, a fallen bulb lies somewhere else. So the new recordings are about exactly what the recovery model could not do. This costs computer time, but no robot time and no person. `homework` in `collect.py`
+
+After every round both models are trained again: the task model with success + expand, the recovery model with recover + auto + homework. `campaign.py`
 
 ## The tests
 

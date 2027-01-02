@@ -54,7 +54,28 @@ Percent of jobs that end with a lit lamp. Nobody helps. ± is the 95 % range of 
 
 ![chart](pictures/rounds.png)
 
-<!-- why -->
+## Why did the rounds bring so little?
+
+We looked at the recordings after the tests were over. Three things stand out.
+
+**1. The task model does learn from the rounds, mostly from its own successes.** On 100 other normal jobs:
+
+| trained on | repeat 10 | repeat 11 |
+|---|---|---|
+| 20 minutes of normal jobs (the first model) | 72 | 56 |
+| + what it did right itself in four rounds (68 and 64 minutes) + the person's endings (7 and 11 minutes) | 80 | 68 |
+| + only the person's endings | 62 | 59 |
+
+**2. The recovery model hardly gets anything new.** The twin had given it 490 recordings of ways out. All four rounds together add about 70. In repeat 10 that changed nothing: 66 % of its tries on 120 stuck starts worked before, and 66 % after.
+
+**3. It needs more recordings, above all for one thing.** The right half of the chart above: with 100 recordings from the twin 47 % of the tries work, with 800 it is 73 %. Most of that comes from a single way out:
+
+| recordings from the twin | 100 | 200 | 400 | 800 | 1,957 | the program itself |
+|---|---|---|---|---|---|---|
+| a fallen bulb is standing again | 10 % | 29 % | 50 % | 67 % | 74 % | 100 % |
+| all troubles together | 47 % | 58 % | 65 % | 73 % | 75 % | 85 % |
+
+And that is where it hurts: of the normal jobs that the full system did not finish, half ended with the bulb on the table.
 
 ## What these numbers do not say
 

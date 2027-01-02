@@ -12,7 +12,7 @@ import numpy as np
 
 T95 = [12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179, 2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086]
 TESTS = ("everyday", "stuck", "calm")
-OURS, FIRST = "after the rounds + recovery model", "first model"
+OURS, FIRST, BEFORE = "after the rounds + recovery model", "first model", "first model + recovery model"
 
 
 def spread(x):
@@ -79,24 +79,31 @@ def ways_out(folder, n_rounds):
 def marks(R):
     """The pass marks. They were written down and pushed before the scored repeats were started, see docs/PASS_MARKS.md"""
     T, out = table(R), []
-    n = len(R)
+    n, second = len(R), bool(R[0]["plan"].get("homework")) and FIRST not in R[0]["exam"]       # the second experiment has its own two marks
 
     def mark(name, value, half, passed, rule):
         out.append(dict(mark=name, value=round(value, 1), half=None if half != half else round(half, 1), passed=bool(passed), rule=rule))
 
-    g = gap(T, OURS, FIRST, "everyday")
-    mark("1. Everyday jobs with one knock: the full system against the first model", g["points"], g["half"], g["points"] >= 15 and g["points"] - g["half"] > 0,
-         "at least 15 points better, and the 95 % range stays above zero")
+    if FIRST in T:
+        g = gap(T, OURS, FIRST, "everyday")
+        mark("1. Everyday jobs with one knock: the full system against the first model", g["points"], g["half"], g["points"] >= 15 and g["points"] - g["half"] > 0,
+             "at least 15 points better, and the 95 % range stays above zero")
     a, b = ([100 * r["rounds"][k]["person_needed"] / r["rounds"][k]["jobs"] for r in R] for k in (0, -1))
     m, h = spread(np.subtract(b, a))
-    mark("2. Jobs in which the person had to help: last round against first round", 100 * np.mean(b) / max(np.mean(a), 1e-9), float("nan"), np.mean(b) <= .5 * np.mean(a),
+    mark(f"{5 if second else 2}. Jobs in which the person had to help: last round against first round", 100 * np.mean(b) / max(np.mean(a), 1e-9), float("nan"), np.mean(b) <= .5 * np.mean(a),
          "in the last round at most half (50 %) of the first round")
     if "normal jobs only, same minutes" in T:
         g = gap(T, OURS, "normal jobs only, same minutes", "stuck")
         mark("3. Stuck starts: the full system against the same number of minutes of normal jobs", g["points"], g["half"], g["points"] >= 10 and g["points"] - g["half"] > 0,
              "at least 10 points better, and the 95 % range stays above zero")
-    g = gap(T, OURS, FIRST, "calm")
-    mark("4. Calm jobs: nothing may be lost", g["points"], g["half"], g["points"] >= -3, "at most 3 points worse than the first model")
+    if FIRST in T:
+        g = gap(T, OURS, FIRST, "calm")
+        mark("4. Calm jobs: nothing may be lost", g["points"], g["half"], g["points"] >= -3, "at most 3 points worse than the first model")
+    if second:
+        both = [[100 * float(np.mean([x["done"] for x in r["exam"][w] if x["test"] in ("everyday", "stuck")])) for r in R] for w in (OURS, BEFORE)]
+        m, h = spread(np.subtract(*both))
+        mark("6. Everyday jobs and stuck starts together: after the rounds against before the rounds, both with their recovery model", m, h, m >= 5 and m - h > 0,
+             "at least 5 points better, and the 95 % range stays above zero")
     return out, n
 
 
@@ -108,7 +115,7 @@ def text(x, digits=0) -> str:
 
 def markdown(R) -> str:
     T = table(R)
-    n = {t: sum(x["test"] == t for x in R[0]["exam"][FIRST]) for t in TESTS}
+    n = {t: sum(x["test"] == t for x in next(iter(R[0]["exam"].values()))) for t in TESTS}
     L = ["One repeat only, so there are no ranges, and the pass marks are not checked. Numbers are percent of jobs finished without any help." if len(R) < 2 else
          f"{len(R)} independent repeats. Numbers are percent of jobs finished without any help, ± is the 95 % range of the mean over the repeats.", "",
          f"| who | everyday: one knock ({n['everyday']} jobs per repeat) | stuck starts ({n['stuck']}) | calm ({n['calm']}) |", "|---|---|---|---|"]

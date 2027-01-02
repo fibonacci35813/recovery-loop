@@ -12,14 +12,25 @@ This is a small version of the loop in NVIDIA's [Recova paper](https://arxiv.org
 
 ## Try it
 
-Linux, macOS or Windows, Python 3.10 or newer. No graphics card needed.
+Linux, macOS or Windows, Python 3.10 or newer. No graphics card needed. The download is large (PyTorch, 1 to 3 GB).
 
 ```bash
 git clone https://github.com/fibonacci35813/recovery-loop
 cd recovery-loop
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e ".[data]"
+./setup.sh                          # makes .venv, installs everything, checks the computer. On Windows use the lines below
+source .venv/bin/activate
+```
 
+The same by hand:
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate      # Windows: python -m venv .venv  and  .venv\Scripts\activate
+pip install -e ".[data]"
+```
+
+Then:
+
+```bash
 recovery-loop doctor      # does this computer have what it needs?
 recovery-loop watch       # the job from the film above, with the trained models that come with the project: runs/job.mp4   (--live: in a window)
 recovery-loop quick       # the whole loop in small, about 10 minutes
