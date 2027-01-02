@@ -97,7 +97,7 @@ def build_model() -> mj.MjModel:
                     solimp=[.98, .999, .0005, .5, 2], rgba=[.25, .25, .27, 1])
     hand = s.body("hand")
     hand.add_site(name="tcp", pos=[0, 0, .1034], size=[.003] * 3, rgba=[0, 0, 0, 0])
-    hand.add_camera(name="wrist", pos=[.075, 0, .02], xyaxes=[0, 1, 0, .88, 0, .47], fovy=75)
+    hand.add_camera(name="wrist", pos=[.085, 0, .035], xyaxes=[0, 1, 0, .90, 0, .42], fovy=75)
 
     w = s.worldbody
     s.add_texture(name="sky", type=mj.mjtTexture.mjTEXTURE_SKYBOX, builtin=mj.mjtBuiltin.mjBUILTIN_GRADIENT,

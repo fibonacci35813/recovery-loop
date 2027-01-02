@@ -58,6 +58,24 @@ def rounds(R):
     return out
 
 
+def ways_out(folder, n_rounds):
+    """from the recordings: how often every way out was tried by the recovery model in the robot world and worked, round by round,
+    and how many recordings of every kind came together"""
+    W, S = {}, {}
+    for d in sorted(glob.glob(os.path.join(folder, "repeat_*"))):
+        for f in sorted(glob.glob(os.path.join(d, "*.npz"))):
+            about = json.loads(str(np.load(f)["about"]))
+            k = int(f.rsplit("_", 1)[1][:-4]) if "round_" in f else 0
+            for a in about:
+                n, m = S.get(a["source"], (0, 0.))
+                S[a["source"]] = (n + 1, m + a["seconds"] / 60)
+                if k and a["by"] == "model" and a.get("tried", a["source"]) == "auto":
+                    row = W.setdefault(a["instruction"], [[0, 0] for _ in range(n_rounds)])
+                    row[k - 1][0] += a["source"] == "auto"
+                    row[k - 1][1] += 1
+    return W, S
+
+
 def marks(R):
     """The pass marks. They were written down and pushed before the scored repeats were started, see docs/PASS_MARKS.md"""
     T, out = table(R), []
@@ -109,6 +127,19 @@ def markdown(R) -> str:
     return "\n".join(L) + "\n"
 
 
+def extra(folder, n_rounds) -> str:
+    W, S = ways_out(folder, n_rounds)
+    if not W:
+        return ""
+    L = ["", "| way out, done by the recovery model in the robot world | " + " | ".join(f"round {k + 1}" for k in range(n_rounds)) + " | all |", "|---" * (n_rounds + 2) + "|"]
+    for z, row in sorted(W.items(), key=lambda kv: -sum(b for _, b in kv[1])):
+        a, b = (sum(x[i] for x in row) for i in (0, 1))
+        L.append(f"| {z} | " + " | ".join(f"{x} of {y}" for x, y in row) + f" | {a} of {b} ({100 * a / max(b, 1):.0f} %) |")
+    L += ["", "| recordings | how many | minutes |", "|---|---|---|"]
+    L += [f"| {k} | {S[k][0]:,} | {S[k][1]:,.0f} |" for k in ("twin job", "twin way out", "success", "expand", "recover", "auto", "failed") if k in S]
+    return "\n".join(L) + "\n"
+
+
 def save(folder, out=None):
     R = load(folder)
     if not R:
@@ -120,5 +151,5 @@ def save(folder, out=None):
         json.dump(dict(repeats=len(R), exam=T, rounds=rounds(R), marks=marks(R)[0] if len(R) > 1 else None,
                        gaps={w: {t: gap(T, OURS, w, t) for t in TESTS} for w in T if w != OURS}), f, indent=1)
     with open(os.path.join(out, "scores.md"), "w") as f:
-        f.write(markdown(R))
+        f.write(markdown(R) + extra(folder, len(R[0]["rounds"])))
     return os.path.join(out, "scores.md")
