@@ -115,7 +115,7 @@ recovery_loop/
   export.py     LeRobot datasets                watch.py  films
   trained/      the models of one repeat, for watching
 tests/          pytest
-tools/          the chart in this file, and the learning curve
+tools/          the charts in this file, the learning curve, and the second experiment
 docs/           how it was done, results, data
 ```
 
