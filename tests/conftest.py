@@ -22,7 +22,7 @@ def lying(seed=0):
     w = y.w
     for _ in range(8):
         y.go(y.p + [0, 0, .01], y.R, False)
-    w.set_bulb([.52, -.02, .03], rot([np.deg2rad(95), 0, 0]))
+    w.set_bulb([.52, -.02, .012], rot([np.deg2rad(72), 0, 0]))       # the cap is thinner than the glass, so it lies a little inclined
     for _ in range(40):
         y.go(y.p, y.R, False)
     return y

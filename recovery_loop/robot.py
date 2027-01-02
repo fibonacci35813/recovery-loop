@@ -182,13 +182,21 @@ class Senses:
     def __init__(self, y: Try):
         self.y, self.past = y, []
         self.bulb_yaw, self.bulb_turn = yaw_of(y.w.bulb_R()), 0.
+        self.ticks, self._when, self._last = 0, None, None
 
     def tick(self):
+        self.ticks += 1
         a = yaw_of(self.y.w.bulb_R())
         self.bulb_turn += wrap(a - self.bulb_yaw)
         self.bulb_yaw = a
 
     def numbers(self) -> np.ndarray:
+        when = (self.ticks, *self.y.p, self.y.closed)
+        if when != self._when:                                      # asked twice in the same moment (by a model and by a recording): the same answer
+            self._when, self._last = when, self._read()
+        return self._last.copy()
+
+    def _read(self) -> np.ndarray:
         y, r = self.y, self.y.read()
         self.past = (self.past + [np.array([self.bulb_turn, -r.wrist, r.bulb[2] * 100, r.hand[2] * 100])])[-6:]
         change = self.past[-1] - self.past[0]

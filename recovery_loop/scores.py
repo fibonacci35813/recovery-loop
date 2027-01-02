@@ -143,7 +143,7 @@ def extra(folder, n_rounds) -> str:
         a, b = (sum(x[i] for x in row) for i in (0, 1))
         L.append(f"| {z} | " + " | ".join(f"{x} of {y}" for x, y in row) + f" | {a} of {b} ({100 * a / max(b, 1):.0f} %) |")
     L += ["", "| recordings | how many | minutes |", "|---|---|---|"]
-    L += [f"| {k} | {S[k][0]:,} | {S[k][1]:,.0f} |" for k in ("twin job", "twin way out", "success", "expand", "recover", "auto", "homework", "failed") if k in S]
+    L += [f"| {k} | {S[k][0]:,} | {S[k][1]:,.0f} |" for k in ("twin job", "twin way out", "practice", "second chance", "success", "expand", "recover", "auto", "homework", "failed", "broken") if k in S]
     return "\n".join(L) + "\n"
 
 

@@ -86,3 +86,37 @@ Known before this was written: on 48 development jobs per repeat, homework from 
 ## 13:08: the outcome of the second experiment
 
 Mark 6 is passed (9.3 ± 6.0 points), mark 5 is missed (24 % of the jobs in round 1, 22 % in round 4). See [RESULTS.md](RESULTS.md). Homework is now the normal case in `recovery-loop run`. The loop of the first experiment: `recovery-loop run --homework 0`.
+
+# The third experiment: bulbs that break
+
+## 2 January 2027, 16:25: written before the first repeat was started
+
+Since the first two experiments the world has become more real. The bulb is made of glass and breaks when a hit is too hard for it (`glass.py`). It weighs 33 g instead of 60 g. The bench is 84 × 50 cm with a tiled floor 75 cm below it, so a bulb can roll off. A broken bulb costs −10, ten times what a finished job brings (`reward.py`), and the recovery model practises in the twin before it goes on the robot (`practice.py`). The numbers of the first two experiments belong to the old world.
+
+**The question.** Does the robot learn from broken bulbs? And is it the penalty that teaches it, or only the additional practice?
+
+**What is tested.** Six new repeats, numbers 20 to 25, each from nothing: 40 normal jobs, first model, 270 jobs in the twin to get stuck, recordings of ways out, recovery model. From there three recovery models per repeat:
+
+| name | what it has learned from |
+|---|---|
+| copying only | the recordings of the programs |
+| practice | the same, then 1,500 tries of its own and 400 second chances. A broken bulb costs 10, so mistakes that break bulbs come up most often |
+| practice, no fear | the same 1,500 tries and also 400 second chances, but a broken bulb counts like any other try that did not work |
+
+All three get out of the same 130 stuck moments in the robot world, each moment twice with two different bulbs. Nobody helps.
+
+**The main number** is the expected number of broken bulbs per 100 tries. For every try we take the hardest hit on the glass and ask what share of all bulbs would break from it. So it does not matter whether the bulb in this one try happened to be a strong one. The bulbs that really broke are counted too.
+
+**The marks**
+
+7. After practice the robot breaks at most two thirds as many bulbs as with copying only, and the 95 % range of the difference stays below zero.
+8. It is the penalty: practice breaks fewer bulbs than the same practice without fear, and the 95 % range of the difference stays below zero.
+9. The robot must not become timid: at most 3 points fewer ways out work than with copying only.
+
+Complete jobs (40 with a knock and 30 stuck starts per repeat) are reported without a mark. Too few bulbs break in them for a clear answer.
+
+The ranges are calculated over the six repeats, as before. The number of repeats is fixed. If a repeat has to be stopped, it will be said here.
+
+**Known before this was written.** All development was done with one recovery model of the second experiment (repeat 110) and on 38 stuck moments that are not used any more. In 760 tries per model in the robot world, expected broken bulbs per 100 tries: copying only 4.2, practice 1.5, practice without fear 3.3. Ways out that worked: 83, 85 and 85 %. Nearly all of the gain came from one way out, lifting the bulb off the rim. And a few moments decide a lot: seen over the 38 moments the two differences are −2.8 ± 4.7 and −1.9 ± 3.6, so nothing is proven yet. That is why there are now many moments with few tries each.
+
+**Tried and left out.** Asking the judge also at work, before the fingers let go of the bulb. In 304 tries fewer bulbs broke (1.6 instead of 2.6 %), but fewer ways out worked (79 instead of 84 %).

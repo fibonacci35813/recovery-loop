@@ -6,6 +6,7 @@
     recovery-loop skills              find out what goes wrong, let a language model write the ways out
     recovery-loop run                 the full experiment (about an hour and a half per repeat, one repeat per processor core at a time)
     recovery-loop scores              tables with ranges, and the check against the pass marks
+    recovery-loop penalty             does the robot learn from broken bulbs? The third experiment (about an hour per repeat and processor core)
     recovery-loop watch               one job as a film, or live in a window
     recovery-loop export              the recordings as LeRobot datasets with camera pictures
     recovery-loop drive MODEL         let a model that was trained with LeRobot do the job
@@ -143,8 +144,15 @@ def run(a):
     from .scores import save
     out = a.out or "runs/full"
     os.makedirs(out, exist_ok=True)
-    spread_out(range(a.first, a.first + a.repeats), believed(), Plan(homework=a.homework), Rulebook(), out)
+    spread_out(range(a.first, a.first + a.repeats), believed(), Plan(homework=a.homework, practice=a.practice), Rulebook(), out)
     print(open(save(out)).read())
+
+
+def penalty(a):
+    from .penalty import run as go
+    from .penalty import save
+    out = a.out or "runs/penalty"
+    print(open(save(out) if a.show else go(range(a.first, a.first + a.repeats), believed(), out=out)).read())
 
 
 def scores(a):
@@ -212,6 +220,12 @@ def main(argv=None):
     q.add_argument("--repeats", type=int, default=6)
     q.add_argument("--first", type=int, default=0, help="number of the first repeat")
     q.add_argument("--homework", type=int, default=160, help="recordings in the twin after every round, of what the recovery model could not do. 0: as in the first experiment")
+    q.add_argument("--out")
+    q.add_argument("--practice", type=int, default=1500, help="tries of the recovery model in the twin, with bulbs that break, before it goes on the robot. 0: none")
+    q = add("penalty", penalty, "the third experiment: count broken bulbs with and without the penalty")
+    q.add_argument("--repeats", type=int, default=6)
+    q.add_argument("--first", type=int, default=20, help="number of the first repeat")
+    q.add_argument("--show", action="store_true", help="only the tables of what is already there")
     q.add_argument("--out")
     q = add("scores", scores, "tables with ranges")
     q.add_argument("run", nargs="?", help="folder of the run, default: the last one")

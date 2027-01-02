@@ -68,6 +68,12 @@ class Sight:
     flicker: float = 0.0          # metres, new in every reading
 
 
+def _cross(a, b):
+    """cross product of two vectors. numpy's own is slow for single vectors"""
+    (x, y, z), (u, v, w) = a[:3].tolist(), b.tolist()
+    return np.array([y * w - z * v, z * u - x * w, x * v - y * u])
+
+
 def _ring(body, r, top, depth, name, rgba, n=16, th=0.004):
     """a round hole made of n small boxes"""
     for i in range(n):
@@ -223,13 +229,17 @@ class World:
         self.ledge = find(O.mjOBJ_GEOM, "ledge")
         self.strips, self.shell, self.print = [find(O.mjOBJ_GEOM, f"strip{i}") for i in range(4)], find(O.mjOBJ_GEOM, "envelope"), find(O.mjOBJ_GEOM, "print")
         self.glass = [find(O.mjOBJ_GEOM, x) for x in ("neck", "glass")]
-        self._is_glass = np.isin(np.arange(m.ngeom), self.glass)
         self._bouncy = [find(O.mjOBJ_GEOM, x) for x in ("table", "ground")]
         self.pads = [find(O.mjOBJ_GEOM, f + "_pad") for f in ("left_finger", "right_finger")]
         self.m_holder, self.m_lamp = (m.body_mocapid[find(O.mjOBJ_BODY, x)] for x in ("holder", "lamp"))
         self._other = [self._what(g, mj.mj_id2name(m, O.mjOBJ_GEOM, g) or "") for g in range(m.ngeom)]
-        self._fine, self._v1, self._v2, self._f = None, np.zeros(6), np.zeros(6), np.zeros(6)
-        self.strength, self.broken, self.force, self._pressed, self._below = np.inf, None, 0., 0., 0
+        self._watch = np.zeros((m.ngeom, m.ngeom), np.int8)         # contacts that could break the glass. 1: the first part is the glass, 2: the second
+        for a in self.glass:
+            for b in range(m.ngeom):
+                if self._other[b] is not None:
+                    self._watch[a, b], self._watch[b, a] = 1, 2
+        self._fine, self._lit, self._v1, self._v2, self._f = None, None, np.zeros(6), np.zeros(6), np.zeros(6)
+        self.strength, self.broken, self.force, self.hardest, self._pressed, self._below = np.inf, None, 0., 0., 0., 0
         self._eq0, self._mass0, self._in0 = m.eq_data.copy(), float(m.body_mass[self.bulb]), m.body_inertia[self.bulb].copy()
         self._grip_act = find(O.mjOBJ_ACTUATOR, "actuator8")
         self._gain0, self._bias0 = m.actuator_gainprm.copy(), m.actuator_biasprm.copy()
@@ -282,6 +292,7 @@ class World:
         self.torque = 0.                                            # of the wrist, smoothed over about 0.05 s like a real sensor
         self.strength = self.kind.strength(np.random.default_rng([seed, 17])) * self.physics.glass      # newtons. Every bulb is different, and nobody knows its strength
         self.broken, self.force, self._pressed = None, 0., 0.       # force: the hardest hit on the glass since somebody last asked
+        self.hardest = 0.                                           # the hardest hit since the start, or since load()
         self._below = 0                                             # motor commands since the bulb went over the edge of the table
         self._show_glass(True)
         self.on_step = None
@@ -373,6 +384,9 @@ class World:
         self.thread, self.turned = "loose", 0.
 
     def _light(self, on):
+        if on == self._lit:
+            return
+        self._lit = on
         self.m.geom_rgba[self.strips] = LIT if on else PHOSPHOR
         if self.broken is None:
             self.m.geom_rgba[self.shell] = GLOWING if on else CLEAR
@@ -390,38 +404,39 @@ class World:
         m = self.m
         m.geom_contype[self.glass] = m.geom_conaffinity[self.glass] = int(there)
         m.geom_rgba[self.shell], m.geom_rgba[self.print, 3] = CLEAR if there else [0] * 4, .9 if there else 0
+        self._lit = None                                            # its light has to be set again
 
     def _hits(self):
         """After every step of physics: how hard does the glass hit something, and can it take that? See glass.py"""
         m, d = self.m, self.d
         pressed = 0.
-        g = d.contact.geom[:d.ncon]
-        a = self._is_glass[g]
-        for i in np.nonzero(a[:, 0] != a[:, 1])[0]:
-            k = 0 if a[i, 0] else 1
-            mine, other = int(g[i, k]), int(g[i, 1 - k])
-            if self._other[other] is None:
-                continue
+        pairs = self._watch[d.contact.geom[:d.ncon, 0], d.contact.geom[:d.ncon, 1]]
+        for i in pairs.nonzero()[0]:
+            k = int(pairs[i]) - 1
+            mine, other = int(d.contact.geom[i, k]), int(d.contact.geom[i, 1 - k])
             material, story = self._other[other]
             material = self.physics.table if material == "table" else material
-            pos, n = d.contact.pos[i], d.contact.frame[i, :3] * (1 if k == 0 else -1)            # n points from the glass to the other thing
+            pos, n = d.contact.pos[i], d.contact.frame[i, :3] * (1 - 2 * k)                      # n points from the glass to the other thing
             mj.mj_objectVelocity(m, d, mj.mjtObj.mjOBJ_BODY, self.bulb, self._v1, 0)
             mj.mj_objectVelocity(m, d, mj.mjtObj.mjOBJ_GEOM, other, self._v2, 0)
-            v = (self._v1[3:] + np.cross(self._v1[:3], pos - d.xipos[self.bulb]) - self._v2[3:] - np.cross(self._v2[:3], pos - d.geom_xpos[other])) @ n
+            arm = pos - d.xipos[self.bulb]
+            v = float((self._v1[3:] + _cross(self._v1, arm) - self._v2[3:] - _cross(self._v2, pos - d.geom_xpos[other])) @ n)
             mj.mj_contactForce(m, d, i, self._f)
             pressed = max(pressed, self._f[0])
             if v > GENTLE:
-                R = d.ximat[self.bulb].reshape(3, 3)
-                turn = R.T @ np.cross(pos - d.xipos[self.bulb], n)
+                turn = d.ximat[self.bulb].reshape(3, 3).T @ _cross(arm, n)
                 mass = 1 / (1 / m.body_mass[self.bulb] + np.sum(turn ** 2 / m.body_inertia[self.bulb]))
                 F = force_of_hit(mass, v, material, self.kind.thickness, .030 if mine == self.glass[1] else .019)
-                self.force = max(self.force, F)
+                self._felt(F)
                 if F > self.strength:
                     return self._break(story, F, v, pos)
         self._pressed += .1 * (pressed - self._pressed)                                          # a steady push, averaged over 20 ms
-        self.force = max(self.force, self._pressed)
+        self._felt(self._pressed)
         if self._pressed > self.strength:
             self._break("was crushed", self._pressed, 0., pos)
+
+    def _felt(self, F):
+        self.force, self.hardest = max(self.force, F), max(self.hardest, F)
 
     def _break(self, story, force, speed, pos):
         q, v, R = self.d.qpos[self.qb:self.qb + 7], self.d.qvel[self.vb:self.vb + 6], self.bulb_R()
@@ -508,6 +523,7 @@ class World:
         d.mocap_pos[:], d.eq_active[:] = s["mocap"], s["on"]
         for k in self.MEMORY:
             setattr(self, k, copy.deepcopy(s["memory"].get(k, dict(strength=np.inf, broken=None).get(k, 0.))))      # older moments know nothing about glass
+        self.hardest = 0.
         self._place_furniture()                                     # the lamp stands as high as this physics says
         self._flicker = np.random.default_rng(self._tick + 77)
         self.on_step = None

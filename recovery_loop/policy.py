@@ -49,12 +49,12 @@ class Net(nn.Module):
 def pairs(recs):
     X, Y = [], []
     for r in recs:
-        n = len(r)
+        n = r.alive                                         # nothing is learned from what the hand does after the bulb broke
         if n < 1:
             continue
         if not hasattr(r, "_pairs"):                        # cutting a recording into lessons is slow, so it is done once
             r._pairs = (np.c_[r.sense[:n], np.tile(words(r.about["instruction"]), (n, 1))].astype(np.float32),
-                        (targets(r, AHEAD) / SCALE).reshape(n, -1).astype(np.float32))
+                        (targets(r, AHEAD)[:n] / SCALE).reshape(n, -1).astype(np.float32))
         X.append(r._pairs[0])
         Y.append(r._pairs[1])
     return torch.from_numpy(np.concatenate(X)), torch.from_numpy(np.concatenate(Y))

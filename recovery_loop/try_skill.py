@@ -39,7 +39,7 @@ def run(y: Try, skill, seconds=TIME, log=None, **k):
     except OutOfTime:
         end = "time over"
     except BulbGone:
-        end = "the bulb fell off the table"
+        end = f"the bulb {y.w.broken['story']} and broke" if y.w.broken else "the bulb lies on the floor"
     except Exception as e:                                          # a program written by somebody else may contain mistakes
         end = f"error: {type(e).__name__}: {e}"
     log, y.log = y.log, None

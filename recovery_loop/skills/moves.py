@@ -35,7 +35,7 @@ class Stop(Exception):
 
 
 class BulbGone(Exception):
-    """the bulb fell off the table: nothing left to do"""
+    """the bulb broke or lies on the floor: nothing left to do"""
 
 
 def unit(v):

@@ -3,20 +3,23 @@
   "finger_grip": 0.384,
   "arm_stiffness": 0.589,
   "delay": 0.04,
-  "lamp_height": 0.0035,
-  "bulb_mass": 0.075,
+  "lamp_height": 0.00388,
+  "bulb_mass": 0.035,
   "joint_friction": 0.281,
-  "squeeze": 1.0
+  "squeeze": 1.0,
+  "bulb": "glass",
+  "glass": 1.0,
+  "table": "wood"
  },
  "before": {
-  "wave": 15.207505409097715,
-  "press": 2.082627847441885,
-  "pull": 0.3536993168578446
+  "wave": 15.207505410740668,
+  "press": 2.4418214365388753,
+  "pull": 0.38969623536354847
  },
  "after": {
-  "wave": 0.27560666517819726,
-  "press": 0.31909105553938133,
-  "pull": 0.0004332406910834141
+  "wave": 0.2756066522636075,
+  "press": 0.5935216943529946,
+  "pull": 0.007810304345368113
  },
  "units": {
   "wave": "mm + degrees of the hand, slow part five times",

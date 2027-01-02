@@ -58,6 +58,7 @@ class View:
 
     # ---- what can be seen ----
     fallen = property(lambda s: not s.now.held and s.now.lean > np.deg2rad(35) and s.now.bulb[2] < .06)
+    off_the_table = property(lambda s: s.now.bulb[2] < -.03)                     # falling to the floor, or lying there. Nobody can help any more
     in_lamp = property(lambda s: s.now.aside < .012 and s.now.depth > -.004)
     in_holder = property(lambda s: np.linalg.norm(s.now.bulb[:2] - s.now.holder[:2]) < .012 and s.now.bulb[2] < .012 and s.now.lean < np.deg2rad(20))
     idle = property(lambda s: s.t - s.best_t)                                    # seconds without progress
@@ -103,6 +104,8 @@ class Rules:
 
     def trouble(self, v: View, tried=None) -> Verdict:
         """tried: for every kind of trouble the ways out that were already used in this job. The next time another one gets its turn"""
+        if v.off_the_table:
+            return Verdict(False)
         why = self._wrong(v)
         if why is None:
             return Verdict(True, True, "", "no progress, nothing out of place") if v.idle > self.STALL else Verdict(False)

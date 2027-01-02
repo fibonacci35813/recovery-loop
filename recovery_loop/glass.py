@@ -28,6 +28,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import lru_cache
+from math import erf, log
 
 import numpy as np
 
@@ -83,11 +84,16 @@ def force_of_hit(mass, speed, material, thickness, radius) -> float:
     return float(np.interp(np.log(.5 * mass * speed ** 2 + 1e-12), *_table(material, thickness, radius)))
 
 
+def chance_of(force, bulb=Bulb(), strength=1.) -> float:
+    """share of all bulbs that break at this force"""
+    if force <= 0 or not np.isfinite(bulb.median):
+        return 0.
+    return .5 * (1 + erf(log(force / (strength * bulb.median * (bulb.thickness / .0005) ** 2)) / bulb.spread / 2 ** .5))
+
+
 def chance(height, material="wood", bulb=Bulb(), mass=None) -> float:
     """share of all bulbs that break when they fall on the glass from this height (metres)"""
-    from math import erf, log, sqrt
-    F = peak_force((mass or bulb.mass) * 9.81 * height, material, bulb.thickness)
-    return .5 * (1 + erf(log(F / (bulb.median * (bulb.thickness / .0005) ** 2)) / bulb.spread / sqrt(2)))
+    return chance_of(peak_force((mass or bulb.mass) * 9.81 * height, material, bulb.thickness), bulb)
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ from functools import partial
 import numpy as np
 
 from .explore import one_job
+from .glass import chance_of
 from .loop import Brains, Rulebook, Station
 from .monitor import Rules
 from .skills import read_plan
@@ -40,9 +41,19 @@ def one(task, brains: Brains, believed: Physics):
     else:
         r = np.random.default_rng(start)
         j = st.work(start, limit=LIMIT, knock_at=int(r.integers(5, 200)) if kind == "everyday" else None, r=r)
-    return dict(test=kind, seed=j.seed, done=j.done, seconds=j.seconds, stuck=[e.get("reason") for e in j.events if e["what"] == "stuck"],
+    return dict(test=kind, seed=j.seed, done=j.done, seconds=j.seconds, **glass(j, w), stuck=[e.get("reason") for e in j.events if e["what"] == "stuck"],
                 ways_out=[(e["instruction"], e["by"], e["what"] == "way out worked") for e in j.events if e["what"].startswith("way out")],
                 reason=start.get("reason") if kind == "stuck" else None, gone=j.gone)
+
+
+def glass(j, w) -> dict:
+    """Did the bulb break, and what was going on? danger: the share of all bulbs that would have broken from the hardest hit in this job"""
+    t, before = j.events[-1]["t"] if j.events else 0, [e for e in j.events if "broke" not in e["what"] and "crushed" not in e["what"]]
+    last = before[-1] if before else dict(what="", t=-99)
+    when = None
+    if j.broken:
+        when = "a way out" if last["what"] == "way out failed" else "the knock" if last["what"] == "knocked" and t - last["t"] <= 2 else "the normal job"
+    return dict(broken=j.broken is not None, when=when, hit=round(j.hit), danger=round(chance_of(j.hit, w.kind, w.physics.glass), 4))
 
 
 def stuck_in_robot_world(seed, model, believed):

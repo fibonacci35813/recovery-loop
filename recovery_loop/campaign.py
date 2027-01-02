@@ -21,7 +21,9 @@ from .demos import JOB, normal_job, normal_jobs
 from .explore import explore
 from .loop import Brains, Rulebook, one_round, tally
 from .policy import state, train
+from .practice import practise, second_chances, train_judge
 from .recording import minutes
+from .skills import read_plan
 from .work import each, threads
 from .world import Physics
 
@@ -33,6 +35,8 @@ class Plan:
     explore: int = 250                # jobs in the twin to find mistakes
     first: int = 100                  # recordings of the best way out per kind of trouble
     second: int = 20                  # recordings of every other way out per kind of trouble
+    practice: int = 1500              # tries of the recovery model in the twin, with a bulb that breaks, before it goes on the robot
+    again: int = 400                  # second chances, from just before a mistake
     homework: int = 160               # recordings in the twin after every round, of what the recovery model could not do on the robot
     steps: int = 6000                 # training steps of every model
     everyday: int = 40                # test starts
@@ -42,7 +46,7 @@ class Plan:
     only: tuple = ()                  # test only these contestants
 
 
-SMALL = Plan(normal=16, explore=40, first=8, second=3, homework=10, steps=1500, everyday=6, stuck=4, calm=4, rivals=False)
+SMALL = Plan(normal=16, explore=40, first=8, second=3, practice=60, again=20, homework=10, steps=1500, everyday=6, stuck=4, calm=4, rivals=False)
 SMALL_BOOK = Rulebook(stations=2, jobs=3, rounds=2, enough=5)
 
 
@@ -70,6 +74,15 @@ def until(recs, wanted):
             break
         out.append(r)
     return out
+
+
+def how_it_ended(r):
+    return "worked" if r.about["worked"] else "broken" if r.about.get("broken") else "failed"
+
+
+def worked_out(recs):
+    """the recovery model copies only what worked"""
+    return [r for r in recs if r.about["worked"]]
 
 
 class Repeat:
@@ -109,6 +122,8 @@ class Repeat:
     def recordings(self, upto):
         """what the two models learn from after round `upto`"""
         T, W = recording.load(self._file("twin_task.npz")), recording.load(self._file("twin_recovery.npz"))
+        if os.path.exists(self._file("second_chances.npz")):
+            W += worked_out(recording.load(self._file("second_chances.npz")))
         for k in range(1, upto + 1):
             for r in recording.load(self._file(f"round_{k}.npz")):
                 s = r.about["source"]
@@ -120,7 +135,7 @@ class Repeat:
 
     # ---- the stages
     def twin(self):
-        """normal jobs, first model, mistakes, ways out, first recovery model. All in the twin"""
+        """normal jobs, first model, mistakes, ways out, first recovery model (it only copies). All in the twin"""
         p, b, S = self.plan, self.base, self.S
         T = normal_jobs(range(b, b + p.normal), self.believed)
         net, loss = self.fit(T)
@@ -129,7 +144,8 @@ class Repeat:
         E = explore(S["first"], range(b + 100_000, b + 100_000 + p.explore), self.believed)
         ends = collections.Counter(e["end"] for e in E)
         self.say("in the twin: " + ", ".join(f"{n} {k}" for k, n in ends.most_common()))
-        W = ways_out([e["moment"] for e in E if e["moment"] is not None], self.believed, p.first, p.second, seed=b, log=lambda *a: None)
+        M = [e["moment"] for e in E if e["moment"] is not None]
+        W = ways_out(M, self.believed, p.first, p.second, seed=b, log=lambda *a: None)
         net, loss = self.fit(W, 1)
         S["rec0"] = S["rec"] = state(net)
         S["known0"] = S["known"] = registered(W, self.book.enough)
@@ -138,6 +154,30 @@ class Repeat:
                               ways_out=collections.Counter(r.about["instruction"] for r in W), registered=S["known"])
         recording.save(self._file("twin_task.npz"), T)
         recording.save(self._file("twin_recovery.npz"), W)
+        plan = read_plan()
+        with open(self._file("moments.pkl"), "wb") as f:
+            pickle.dump([dict(m, instruction=plan[m["reason"]][0]) for m in M if plan.get(m["reason"], [""])[0] in S["known"]], f)
+
+    def practice(self):
+        """the recovery model tries its ways out with bulbs that break, and learns most from the mistakes that cost most"""
+        p, S = self.plan, self.S
+        with open(self._file("moments.pkl"), "rb") as f:
+            M = pickle.load(f)
+        if not M:                                                    # only in very small runs
+            S["copy"] = S["rec"]
+            self.say("nothing to practise: the recovery model has not learned any way out yet")
+            return [], None
+        tries = practise(S["rec"], M, self.believed, p.practice, seed=self.base + 700_000)
+        judge, _ = train_judge([r for r, _ in tries], seed=self.seed)
+        again = second_chances(tries, judge, self.believed, p.again, seed=self.base + 2_000_000)
+        recording.save(self._file("practice.npz"), [r for r, _ in tries])
+        recording.save(self._file("second_chances.npz"), again)
+        S["copy"], S["judge"] = S["rec"], state(judge)
+        S["rec0"] = S["rec"] = state(self.fit(self.recordings(0)[1], 1)[0])
+        a, b = (collections.Counter(how_it_ended(r) for r in R) for R in ([r for r, _ in tries], again))
+        self.R["practice"] = dict(tries=a, second_chances=b, minutes=minutes([r for r, _ in tries]))
+        self.say(f"practice in the twin: {len(tries)} tries, {a['worked']} worked, {a['broken']} broke the bulb. Second chances: {len(again)}, {b['worked']} worked")
+        return tries, judge
 
     def round(self, k):
         """step 4: the stations work, then both models learn from everything that is new"""
@@ -203,7 +243,7 @@ class Repeat:
         self.say(f"{name:50s} {exam.line(self.R['exam'][name])}")
 
     def go(self):
-        todo = [("twin", self.twin)] + [(f"round {k}", partial(self.round, k)) for k in range(1, self.book.rounds + 1)]
+        todo = [("twin", self.twin)] + ([("practice", self.practice)] if self.plan.practice else []) + [(f"round {k}", partial(self.round, k)) for k in range(1, self.book.rounds + 1)]
         todo += [("rivals", self.rivals)] if self.plan.rivals else []
         for name, f in todo + [("starts", self.starts)]:
             if name not in self.S["stages"]:

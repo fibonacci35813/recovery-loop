@@ -65,7 +65,9 @@ class Job:
     """everything that happened in one job"""
     seed: int
     done: bool = False
-    gone: bool = False                # the bulb fell off the table
+    gone: bool = False                # the bulb broke, or lies on the floor
+    broken: dict | None = None        # what broke it
+    hit: float = 0.                   # the hardest hit on the glass in this job, in newtons
     seconds: float = 0.
     person_seconds: float = 0.
     events: list = field(default_factory=list)
@@ -117,7 +119,7 @@ class Station:
             elif self.b.person:
                 self._person_finishes(y, j)
                 stuck = 0
-        j.done, j.gone, j.seconds = bool(y.done), y.w.gone(), y.n * DECISION
+        j.done, j.gone, j.broken, j.hit, j.seconds = bool(y.done), y.w.gone(), y.w.broken, y.w.hardest, y.n * DECISION
         return j
 
     def _attempt(self, y, j, limit, knock_at, r, tried):
@@ -157,8 +159,17 @@ class Station:
         if verdict:
             j.note(y, "stuck", reason=verdict.reason, instruction=verdict.instruction)
         else:
-            j.note(y, "the bulb fell off the table" if y.w.gone() else "the job ran out of time")
+            self._note_end(y, j) or j.note(y, "the job ran out of time")
         return verdict
+
+    @staticmethod
+    def _note_end(y, j) -> bool:
+        b = y.w.broken
+        if b:
+            j.note(y, f"the bulb {b['story']} and broke" if b["story"] != "was crushed" else "the bulb was crushed", newton=b["force"])
+        elif y.w.gone():
+            j.note(y, "the bulb lies on the floor")
+        return y.w.gone()
 
     # ---------------------------------------------------------------- ways out
     def _way_out(self, y, j, q, tried) -> bool:
@@ -224,7 +235,7 @@ class Station:
             self._close(y, log, j, good, w, "person")
             if good:
                 break
-        if not good:
+        if not good and not y.w.gone():
             self._reset_by_hand(y)
             j.note(y, "the person puts the bulb back by hand")
         j.person_seconds += (y.n - t0) * DECISION + (0 if good else 10)
@@ -264,10 +275,11 @@ class Station:
     def _close(self, y, log, j, good, z, who, words=("way out worked", "way out failed")):
         y.log = None
         j.note(y, words[0] if good else words[1], instruction=z, by=who)
+        self._note_end(y, j)
         if log is not None and len(log) > 2:
-            log.close(y)
+            log.close(y, worked=good)
             if not good:
-                log.about["tried"], log.about["source"] = log.about["source"], "failed"
+                log.about["tried"], log.about["source"] = log.about["source"], "broken" if y.w.broken else "failed"
             j.recordings.append(log)
 
     def _finish(self, y, parts):
@@ -280,7 +292,7 @@ class Station:
 
     @staticmethod
     def _as_failed(rec, verdict):
-        rec.about.update(tried=rec.about["source"], source="failed", reason=verdict.reason if verdict else "time over")
+        rec.about.update(tried=rec.about["source"], source="broken" if rec.about.get("broken") else "failed", reason=verdict.reason if verdict else "time over")
         return rec
 
 
@@ -314,4 +326,4 @@ def tally(jobs: list[Job]) -> dict:
     return dict(jobs=n, done_without_person=len(alone), done_at_once=len(straight), person_needed=len(helped),
                 person_seconds_per_job=round(sum(j.person_seconds for j in jobs) / n, 1), seconds_per_job=round(sum(j.seconds for j in jobs) / n, 1),
                 ways_out_by_model=len(tries), ways_out_by_model_worked=sum(e["what"] == "way out worked" for e in tries),
-                lost_bulbs=sum(j.gone for j in jobs))
+                broken_bulbs=sum(j.broken is not None for j in jobs), lost_bulbs=sum(j.gone and j.broken is None for j in jobs))
