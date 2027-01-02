@@ -1,5 +1,5 @@
-"""The bulb sits crooked in the lamp, often with the thread jammed: turn it back until it comes free, then set it in straight.
-Written by Claude (Opus 5.6) in the loop of agent.py. All attempts and their results: docs/skill_log
+"""The bulb sits crooked in the lamp, sometimes with the thread jammed: turn it back until it comes free, then set it in straight.
+Written by Claude (Opus 5.6) in the loop of agent.py. All attempts with their results: docs/skill_log
 """
 import numpy as np
 

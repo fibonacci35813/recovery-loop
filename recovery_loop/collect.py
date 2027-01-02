@@ -48,7 +48,7 @@ def one(task, physics: Physics):
     return y.log.close(y)
 
 
-def ways_out(moments, physics=Physics(), first=60, second=25, most=6, seed=0, log=print, plan=None):
+def ways_out(moments, physics=Physics(), first=80, second=20, most=6, seed=0, log=print, plan=None):
     """first: wanted recordings per kind of trouble with the best way out. second: the same with every other way out of the plan.
     most: a moment is used at most this often"""
     from .work import each

@@ -1,0 +1,22 @@
+{
+ "reason": "the bulb is at the lamp but does not go in",
+ "attempts": [
+  {
+   "attempt": 1,
+   "result": "workable again 57 of 62 (92%), job then finished by the robot model 1 of 62 (2%), 6 s on average, lost 0.1 steps of the job",
+   "share": 0.9193548387096774
+  },
+  {
+   "attempt": 2,
+   "result": "workable again 58 of 62 (94%), job then finished by the robot model 53 of 62 (85%), 9 s on average, lost 0.1 steps of the job",
+   "share": 0.9354838709677419
+  }
+ ],
+ "best": 2,
+ "developed_on": 62,
+ "share": 0.9354838709677419,
+ "kept": true,
+ "checked_on": 42,
+ "check": "workable again 42 of 42 (100%), job then finished by the robot model 40 of 42 (95%), 9 s on average, lost 0.0 steps of the job",
+ "check_share": 1.0
+}

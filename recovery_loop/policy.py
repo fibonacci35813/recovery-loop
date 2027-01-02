@@ -95,7 +95,10 @@ def train(recs, seed=0, steps=6000, batch=512, lr=1e-3, blur=.05, device="cpu", 
 
 
 class Pilot:
-    """Lets a model drive. It asks for a new plan at every decision and blends the last three plans, the newest counts most."""
+    """Lets a model drive. At every decision it makes a new plan for the next 8 decisions. What is done is the average of what all
+    plans of the last 8 decisions say about this moment, the newer ones count more. That matters a lot: with the newest plan alone
+    the recovery model gets out of trouble half as often, because it stops and hesitates where a program had stopped for a moment."""
+    FADE = .8                                               # every older plan counts 20 % less
 
     def __init__(self, net: Net, instruction: str):
         self.net, self.say = net, instruction
@@ -107,21 +110,21 @@ class Pilot:
         return self.fresh()
 
     def fresh(self):
-        self.plans = []
+        self.plans = []                                     # (age, places, rotations, fingers)
         return self
 
     def next(self, y: Try):
         with torch.no_grad():
             v = self.net(torch.from_numpy(np.r_[y.sense(), self.w])[None])[0].numpy().reshape(AHEAD, 7) * SCALE
-        closed = v[0, 6] > .5
-        if closed != y.closed:
-            self.plans = []
-        self.plans = [(k + 1, P, Q) for k, P, Q in self.plans if k < 2] + [(0, y.p + v[:, :3], [rot(q) @ y.R for q in v[:, 3:6]])]
-        w = np.array([.5 ** k for k, _, _ in self.plans])
+        self.plans = [(k + 1, P, Q, c) for k, P, Q, c in self.plans if k + 1 < AHEAD] + [(0, y.p + v[:, :3], [rot(q) @ y.R for q in v[:, 3:6]], v[:, 6])]
+        w = np.array([self.FADE ** k for k, *_ in self.plans])
         w /= w.sum()
-        p = sum(a * P[k] for a, (k, P, _) in zip(w, self.plans))
-        q = sum(a * unrot(Q[k] @ y.R.T) for a, (k, _, Q) in zip(w, self.plans))
-        return p, rot(q) @ y.R, bool(closed)
+        p = sum(a * P[k] for a, (k, P, _, _) in zip(w, self.plans))
+        q = sum(a * unrot(Q[k] @ y.R.T) for a, (k, _, Q, _) in zip(w, self.plans))
+        closed = bool(sum(a * c[k] for a, (k, _, _, c) in zip(w, self.plans)) > .5)
+        if closed != y.closed:
+            self.plans = self.plans[-1:]                    # the fingers change: older plans are out of date
+        return p, rot(q) @ y.R, closed
 
 
 def state(net):

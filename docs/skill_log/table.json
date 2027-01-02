@@ -1,0 +1,158 @@
+{
+ "jobs": 700,
+ "finished": 387,
+ "kinds": [
+  {
+   "reason": "the bulb is at the lamp but does not go in",
+   "seen": 104,
+   "share_of_jobs": 0.149,
+   "ways": [
+    {
+     "instruction": "Lift the bulb off the rim and line it up again.",
+     "file": "is_at_the_lamp_but_does_not_go_in.py",
+     "kept_back": {
+      "moments": 42,
+      "workable": 42,
+      "then_finished": 40,
+      "seconds": 9.1,
+      "lost_work": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "reason": "the bulb sits crooked in the lamp and does not turn",
+   "seen": 66,
+   "share_of_jobs": 0.094,
+   "ways": [
+    {
+     "instruction": "Set the crooked bulb straight in the lamp.",
+     "file": "sits_crooked_in_the_lamp_and_does_not_tu.py",
+     "kept_back": {
+      "moments": 27,
+      "workable": 23,
+      "then_finished": 22,
+      "seconds": 11.8,
+      "lost_work": 0.07
+     }
+    },
+    {
+     "instruction": "Lift the bulb off the rim and line it up again.",
+     "file": "is_at_the_lamp_but_does_not_go_in.py",
+     "kept_back": {
+      "moments": 27,
+      "workable": 21,
+      "then_finished": 20,
+      "seconds": 9.9,
+      "lost_work": 0.07
+     }
+    }
+   ]
+  },
+  {
+   "reason": "the bulb has fallen over",
+   "seen": 61,
+   "share_of_jobs": 0.087,
+   "ways": [
+    {
+     "instruction": "Stand the fallen bulb up in its holder.",
+     "file": "has_fallen_over.py",
+     "kept_back": {
+      "moments": 25,
+      "workable": 24,
+      "then_finished": 17,
+      "seconds": 14.2,
+      "lost_work": 0.0
+     }
+    }
+   ]
+  },
+  {
+   "reason": "the bulb hangs askew in the fingers",
+   "seen": 50,
+   "share_of_jobs": 0.071,
+   "ways": [
+    {
+     "instruction": "Lift the bulb off the rim and line it up again.",
+     "file": "is_at_the_lamp_but_does_not_go_in.py",
+     "kept_back": {
+      "moments": 20,
+      "workable": 14,
+      "then_finished": 13,
+      "seconds": 8.0,
+      "lost_work": 0.55
+     }
+    },
+    {
+     "instruction": "Set the crooked bulb straight in the lamp.",
+     "file": "sits_crooked_in_the_lamp_and_does_not_tu.py",
+     "kept_back": {
+      "moments": 20,
+      "workable": 13,
+      "then_finished": 12,
+      "seconds": 10.1,
+      "lost_work": 0.61
+     }
+    }
+   ]
+  },
+  {
+   "reason": "the robot has lost the bulb",
+   "seen": 26,
+   "share_of_jobs": 0.037,
+   "ways": [
+    {
+     "instruction": "Take a new grip on the bulb.",
+     "file": "has_lost_the_bulb.py",
+     "kept_back": {
+      "moments": 11,
+      "workable": 9,
+      "then_finished": 9,
+      "seconds": 5.6,
+      "lost_work": 0.0
+     }
+    },
+    {
+     "instruction": "Stand the fallen bulb up in its holder.",
+     "file": "has_fallen_over.py",
+     "kept_back": {
+      "moments": 11,
+      "workable": 8,
+      "then_finished": 4,
+      "seconds": 15.4,
+      "lost_work": 0.27
+     }
+    }
+   ]
+  },
+  {
+   "reason": "the bulb is half screwed in and does not turn further",
+   "seen": 6,
+   "share_of_jobs": 0.009,
+   "ways": [
+    {
+     "instruction": "Take a new grip on the bulb.",
+     "file": "has_lost_the_bulb.py",
+     "kept_back": {
+      "moments": 3,
+      "workable": 3,
+      "then_finished": 3,
+      "seconds": 5.5,
+      "lost_work": 0.0
+     }
+    },
+    {
+     "instruction": "Lift the bulb off the rim and line it up again.",
+     "file": "is_at_the_lamp_but_does_not_go_in.py",
+     "kept_back": {
+      "moments": 3,
+      "workable": 3,
+      "then_finished": 3,
+      "seconds": 5.5,
+      "lost_work": 0.0
+     }
+    }
+   ]
+  }
+ ]
+}

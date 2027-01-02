@@ -31,7 +31,7 @@ class Plan:
     """how much of everything"""
     normal: int = 40                  # normal jobs the first model learns from
     explore: int = 250                # jobs in the twin to find mistakes
-    first: int = 60                   # recordings of the best way out per kind of trouble
+    first: int = 80                   # recordings of the best way out per kind of trouble
     second: int = 20                  # recordings of every other way out per kind of trouble
     steps: int = 6000                 # training steps of every model
     everyday: int = 50                # test starts

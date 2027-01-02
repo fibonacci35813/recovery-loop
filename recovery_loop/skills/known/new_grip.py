@@ -1,5 +1,5 @@
-"""The robot has lost the bulb, or its wrist is at the end of its range: take hold of it again, along the bulb's own axis.
-Written by Claude (Opus 5.6) in the loop of agent.py. All attempts and their results: docs/skill_log
+"""The robot has lost the bulb, or its wrist is at the end of its range: take hold of it again.
+Written by Claude (Opus 5.6) in the loop of agent.py. All attempts with their results: docs/skill_log
 """
 import numpy as np
 

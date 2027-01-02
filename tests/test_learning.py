@@ -19,9 +19,36 @@ def test_save_and_load(jobs, tmp_path):
 
 def test_targets_are_the_next_decisions(jobs):
     r = jobs[0]
-    t = recording.targets(r, AHEAD)
+    t, alive = recording.targets(r, AHEAD), set(recording.lively(r))
     assert t.shape == (len(r), AHEAD, 7)
-    assert np.allclose(t[10, 3, :3], r.want_p[13] - r.p[10], atol=1e-6)
+    k = next(k for k in range(len(r)) if all(k + i in alive for i in range(AHEAD)))       # a stretch without a pause
+    assert np.allclose(t[k, 3, :3], r.want_p[k + 3] - r.p[k], atol=1e-6)
+
+
+def test_pauses_are_cut_out(jobs):
+    """the same job with two seconds of standing still in the middle teaches the same"""
+    import copy
+    r, k = jobs[0], 40
+    q = copy.copy(r)
+    for name in recording.ARRAYS:
+        x = getattr(r, name)
+        rest = np.repeat(x[k:k + 1], 20, 0)
+        setattr(q, name, np.concatenate([x[:k], rest, x[k:]]))
+    q.want_p[k:k + 20], q.want_R[k:k + 20], q.want_closed[k:k + 20] = r.p[k], r.R[k], r.closed[k]
+    a, b = recording.targets(r, AHEAD), recording.targets(q, AHEAD)
+    assert len(q) == len(r) + 20
+    assert len(recording.lively(q)) <= len(recording.lively(r)) + 6
+    assert np.allclose(b[k + 5], a[k], atol=2e-3)                                           # from inside the pause the lesson is to go on
+
+
+def test_the_fingers_close_early_enough(jobs):
+    """when the hand has arrived, the lesson is already to close"""
+    r = jobs[0]
+    t = int(np.nonzero(np.diff(r.want_closed) > .5)[0][0]) + 1
+    c = recording.early(r)
+    assert c[t] == 1 and c.sum() >= r.want_closed.sum()
+    before = [k for k in range(t - 6, t) if np.linalg.norm(r.p[k] - r.p[t]) > .006]
+    assert all(c[k] == 0 for k in before)
 
 
 def test_sentences_become_different_numbers():

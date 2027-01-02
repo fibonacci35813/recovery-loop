@@ -134,16 +134,19 @@ class Hand:
         self.close()
 
     def carry_upright(self, tip, speed=.15, near=.0008, tries=60):
-        """move the held bulb until its metal tip is at `tip`, and lean the hand so that the bulb stands upright"""
-        lost = 0
+        """move the held bulb until its metal tip is at `tip`, and lean the hand so that the bulb stands upright.
+        At the lamp and the holder it must be exact (`near`), in the open 1 mm per cm of distance is good enough"""
+        lost, tip = 0, np.asarray(tip, float)
+        r = self.look()
+        free = float(np.clip(min(np.linalg.norm(tip - r.lamp), np.linalg.norm(tip - r.holder)) * .1, 0, .006))
         for _ in range(tries):
             r = self.look()
             lost = 0 if r.held else lost + 1
             if lost > 2:
                 return False                                    # never chase a bulb that is no longer in the fingers
             fix = np.cross(r.axis, UP)
-            err = np.asarray(tip, float) - r.bulb
-            if np.linalg.norm(err) < near and np.linalg.norm(fix) < .012:
+            err = tip - r.bulb
+            if np.linalg.norm(err) < near + free and np.linalg.norm(fix) < .012 + 8 * free:
                 return True
             self.act(toward(self.y.p, self.y.p + err, speed, last=.0003), rot(fix * .5) @ self.y.R, True)
         return False

@@ -1,0 +1,37 @@
+{
+ "reason": "the bulb sits crooked in the lamp and does not turn",
+ "attempts": [
+  {
+   "attempt": 1,
+   "result": "workable again 8 of 39 (21%), job then finished by the robot model 0 of 39 (0%), 11 s on average, lost 1.0 steps of the job",
+   "share": 0.20512820512820512
+  },
+  {
+   "attempt": 2,
+   "result": "workable again 26 of 39 (67%), job then finished by the robot model 25 of 39 (64%), 14 s on average, lost 0.0 steps of the job",
+   "share": 0.6666666666666666
+  },
+  {
+   "attempt": 3,
+   "result": "workable again 28 of 39 (72%), job then finished by the robot model 26 of 39 (67%), 13 s on average, lost 0.0 steps of the job",
+   "share": 0.717948717948718
+  },
+  {
+   "attempt": 4,
+   "result": "workable again 28 of 39 (72%), job then finished by the robot model 27 of 39 (69%), 10 s on average, lost 0.1 steps of the job",
+   "share": 0.717948717948718
+  },
+  {
+   "attempt": 5,
+   "result": "workable again 31 of 39 (79%), job then finished by the robot model 30 of 39 (77%), 10 s on average, lost 0.1 steps of the job",
+   "share": 0.7948717948717948
+  }
+ ],
+ "best": 5,
+ "developed_on": 39,
+ "share": 0.7948717948717948,
+ "kept": true,
+ "checked_on": 27,
+ "check": "workable again 23 of 27 (85%), job then finished by the robot model 22 of 27 (81%), 12 s on average, lost 0.1 steps of the job",
+ "check_share": 0.8518518518518519
+}

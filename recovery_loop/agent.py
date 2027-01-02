@@ -47,6 +47,8 @@ def way_out(h):     # the program. It must end with a workable scene: either the
     ...             # clear of it, or the hand holds the bulb upright (bulb against hand below 6 degrees) above the lamp or high up
                     # (fingertips above 20 cm), or the hand holds it straight in the hole. Do not do the rest of the job.
                     # Keep what is already done if you can: do not carry the bulb back if it can be set right where it is.
+                    # It may also be called in the middle of its own way, for example with the bulb already in the fingers:
+                    # look first what is left to do.
                     # You have {seconds:.0f} seconds of robot time.
 
 `np` and everything in the list below is already there. Do not import anything.
@@ -212,18 +214,19 @@ def write_skill(reason, develop, check_on, brain, out, model=None, attempts=5, e
                 f.write(as_file(code))
             R = try_skill.test(path, develop, model=model, physics=physics)
             line, good = try_skill.summary(R), float(np.mean([r["good"] for r in R]))
+            rank = (good, float(np.mean([r.get("finished", False) for r in R])), -float(np.mean([r["seconds"] for r in R])))     # equally good: the quicker one
             bad = [r for r in R if not r["good"]][:6]
             details = "Moments where the scene was NOT workable afterwards:\n" + "\n".join(f"- {r['end']} after {r['seconds']} s. Before: {r['before']}\n  After: {r['after']}" for r in bad) if bad else "It worked every time."
         except (ValueError, SyntaxError) as e:
-            line, good, details = f"not accepted: {e}", 0., ""
+            line, good, details, rank = f"not accepted: {e}", 0., "", (0., 0., 0.)
         log(f"attempt {k}: {line}")
         history.append(dict(attempt=k, result=line, share=good))
-        if best is None or good > best[1]:
-            best = (k, good, code)
+        if best is None or rank > best[1]:
+            best = (k, rank, code)
         if good >= goal:
             break
         user = AGAIN.format(k=k, summary=line, details=details, code=code)
-    k, good, code = best
+    k, (good, *_), code = best
     kept = good >= enough
     result = dict(reason=reason, attempts=history, best=k, developed_on=len(develop), share=good, kept=kept)
     if os.path.exists(os.path.join(out, f"attempt_{k}.py")):

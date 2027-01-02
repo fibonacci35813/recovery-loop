@@ -73,12 +73,43 @@ def load(path) -> list[Recording]:
     return out
 
 
-def targets(r: Recording, ahead: int):
-    """for every decision: where the hand should be 1, 2, ... `ahead` decisions later, seen from where it is now"""
+def early(r: Recording, turn=np.deg2rad(5), most=6):
+    """When to close or open the fingers, as it should be learned. A program arrives, stops, and then closes the fingers. In the
+    last moments before that everything looks the same, but the decision is still "open", so a model that looks only at the
+    present learns to never close them. So the change is moved forward, to where the hand was already within 5 mm (closing) or
+    1.5 mm (letting go, which has to be more exact) and 5 degrees."""
+    c = r.want_closed.copy()
+    for t in np.nonzero(np.diff(c))[0] + 1:
+        near = .005 if c[t] > .5 else .0015
+        for k in range(t - 1, max(-1, t - 1 - most), -1):
+            if np.linalg.norm(r.p[k] - r.p[t]) > near or np.linalg.norm(unrot(r.R[k].astype(float) @ r.R[t].T)) > turn or c[k] == c[t]:
+                break
+            c[k] = c[t]
+    return c
+
+
+def lively(r: Recording, step=.0015, turn=np.deg2rad(1.5), fingers=.0008, soon=5) -> np.ndarray:
+    """The decisions in which something happens: within the next half second the hand goes somewhere, or the fingers are moving.
+    The others are pauses. A program stops at the end of every move until it is exact. Nothing in the scene says how long that
+    should last, and a model that learns to wait waits for ever. So pauses are cut out of what is learned (not out of the recording)."""
     n = len(r)
-    at = np.minimum(np.arange(n)[:, None] + np.arange(ahead)[None], n)
+    at = np.minimum(np.arange(n)[:, None] + np.arange(1, soon + 1)[None], n)
+    dp = np.linalg.norm(r.want_p[at] - r.want_p[:n, None], axis=2).max(1)
+    trace = np.einsum("nkij,nij->nk", r.want_R[at], r.want_R[:n])
+    dr = np.arccos(np.clip((trace - 1) / 2, -1, 1)).max(1)
+    gap = r.pose[:, 7] + r.pose[:, 8]
+    switch = np.r_[False, np.diff(r.want_closed[:n]) != 0]
+    switch[1:] |= switch[:-1].copy()
+    return np.nonzero((dp > step) | (dr > turn) | (np.abs(np.diff(gap[:n + 1])) > fingers) | switch)[0]
+
+
+def targets(r: Recording, ahead: int):
+    """for every decision: where the hand should be after the next 1, 2, ... `ahead` decisions in which something happens, seen from where it is now"""
+    n = len(r)
+    alive = np.r_[lively(r), n]
+    at = alive[np.minimum(np.searchsorted(alive, np.arange(n))[:, None] + np.arange(ahead)[None], len(alive) - 1)]
     dp = r.want_p[at] - r.p[:n, None]
     Rt = np.transpose(r.R[:n], (0, 2, 1))
     dR = np.einsum("nhij,njk->nhik", r.want_R[at], Rt)
     dv = np.array([[unrot(q) for q in row] for row in dR]) if n else np.zeros((0, ahead, 3))
-    return np.concatenate([dp, dv, r.want_closed[at][..., None]], 2)
+    return np.concatenate([dp, dv, early(r)[at][..., None]], 2)

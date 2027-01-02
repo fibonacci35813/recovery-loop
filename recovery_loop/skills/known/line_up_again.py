@@ -1,5 +1,5 @@
-"""The bulb is at the lamp but does not go in: lift it, line it up, set it into the hole and take a fresh grip for screwing.
-Written by Claude (Opus 5.6) in the loop of agent.py. All attempts and their results: docs/skill_log
+"""The bulb is at the lamp but does not go in, or it hangs askew in the fingers: lift it, line it up, set it into the hole and take a fresh grip for screwing.
+Written by Claude (Opus 5.6) in the loop of agent.py. All attempts with their results: docs/skill_log
 """
 import numpy as np
 

@@ -8,6 +8,7 @@
     recovery-loop scores              tables with ranges, and the check against the pass marks
     recovery-loop watch               one job as a film, or live in a window
     recovery-loop export              the recordings as LeRobot datasets with camera pictures
+    recovery-loop drive MODEL         let a model that was trained with LeRobot do the job
 """
 from __future__ import annotations
 
@@ -168,6 +169,11 @@ def export(a):
             write(R[:a.most] if a.most else R, os.path.join(out, name), cams, a.size, shadows=a.shadows)
 
 
+def drive(a):
+    from .lerobot_pilot import drive as go
+    go(a.model, a.jobs, a.first, not a.calm)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="recovery-loop", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     S = p.add_subparsers(dest="command", required=True, metavar="command")
@@ -219,6 +225,11 @@ def main(argv=None):
     q.add_argument("--shadows", action="store_true", help="nicer pictures, slow without a graphics card")
     q.add_argument("--no-pictures", action="store_true")
     q.add_argument("--out")
+    q = add("drive", drive, "let a model that was trained with LeRobot do the job")
+    q.add_argument("model", help="folder with the trained model (.../pretrained_model)")
+    q.add_argument("--jobs", type=int, default=10)
+    q.add_argument("--first", type=int, default=1)
+    q.add_argument("--calm", action="store_true", help="no knock")
     a = p.parse_args(argv)
     return a.f(a) or 0
 

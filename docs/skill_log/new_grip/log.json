@@ -1,0 +1,32 @@
+{
+ "reason": "the robot has lost the bulb",
+ "attempts": [
+  {
+   "attempt": 1,
+   "result": "workable again 10 of 15 (67%), job then finished by the robot model 8 of 15 (53%), 6 s on average, lost 0.0 steps of the job",
+   "share": 0.6666666666666666
+  },
+  {
+   "attempt": 2,
+   "result": "workable again 10 of 15 (67%), job then finished by the robot model 8 of 15 (53%), 8 s on average, lost 0.0 steps of the job",
+   "share": 0.6666666666666666
+  },
+  {
+   "attempt": 3,
+   "result": "workable again 10 of 15 (67%), job then finished by the robot model 8 of 15 (53%), 4 s on average, lost 0.0 steps of the job",
+   "share": 0.6666666666666666
+  },
+  {
+   "attempt": 4,
+   "result": "workable again 10 of 15 (67%), job then finished by the robot model 8 of 15 (53%), 5 s on average, lost 0.0 steps of the job",
+   "share": 0.6666666666666666
+  }
+ ],
+ "best": 3,
+ "developed_on": 15,
+ "share": 0.6666666666666666,
+ "kept": true,
+ "checked_on": 11,
+ "check": "workable again 9 of 11 (82%), job then finished by the robot model 9 of 11 (82%), 6 s on average, lost 0.0 steps of the job",
+ "check_share": 0.8181818181818182
+}

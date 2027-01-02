@@ -4,7 +4,7 @@ from __future__ import annotations
 import multiprocessing as mp
 import os
 
-CORES = None
+CORES = int(os.environ.get("RECOVERY_CORES", 0)) or None        # None: all
 
 
 def cores():

@@ -1,0 +1,22 @@
+{
+ "reason": "the bulb has fallen over",
+ "attempts": [
+  {
+   "attempt": 1,
+   "result": "workable again 34 of 36 (94%), job then finished by the robot model 26 of 36 (72%), 14 s on average, lost 0.0 steps of the job",
+   "share": 0.9444444444444444
+  },
+  {
+   "attempt": 2,
+   "result": "workable again 35 of 36 (97%), job then finished by the robot model 26 of 36 (72%), 14 s on average, lost 0.0 steps of the job",
+   "share": 0.9722222222222222
+  }
+ ],
+ "best": 2,
+ "developed_on": 36,
+ "share": 0.9722222222222222,
+ "kept": true,
+ "checked_on": 25,
+ "check": "workable again 24 of 25 (96%), job then finished by the robot model 17 of 25 (68%), 14 s on average, lost 0.0 steps of the job",
+ "check_share": 0.96
+}
