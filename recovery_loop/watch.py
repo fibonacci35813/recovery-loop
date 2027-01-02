@@ -10,26 +10,26 @@ import numpy as np
 from .loop import Rulebook, Station
 from .world import DT, STEPS, Physics
 
-FPS = 25
-EVERY = int(round(1 / FPS / (DT * STEPS)))           # one picture per so many motor commands
+COMMANDS = int(round(1 / (DT * STEPS)))              # motor commands per second: 50
 
 
 class Camera:
     """called after every motor command. Draws a picture now and then, with one line of text below"""
 
-    def __init__(self, station, path, camera="front", height=720, width=960, text=True):
+    def __init__(self, station, path, camera="front", height=720, width=960, text=True, fps=25):
         from .picture import Artist, Film
-        self.st, self.camera, self.text, self.k = station, camera, text, 0
+        self.st, self.camera, self.text, self.k, self.fps = station, camera, text, 0, fps
+        self.every = max(1, round(COMMANDS / fps))   # one picture per so many motor commands
         self.a = Artist(station.w, height, width, shadows=True)
-        self.film = Film(path, FPS, height, width, crf=21)
+        self.film = Film(path, COMMANDS / self.every, height, width, crf=21)
 
     def __call__(self, w):
         self.k += 1
-        if self.k % EVERY == 0:
+        if self.k % self.every == 0:
             self.film.add(write(self.a.now(self.camera, w), self.st.doing) if self.text else self.a.now(self.camera, w))
 
     def hold(self, seconds=1.):
-        for _ in range(int(seconds * FPS)):
+        for _ in range(int(seconds * self.fps)):
             self.film.add(write(self.a.now(self.camera), self.st.doing) if self.text else self.a.now(self.camera))
 
     def close(self):
@@ -38,13 +38,14 @@ class Camera:
 
 
 def write(picture, line):
-    """a line of text at the bottom, and where the pictures come from"""
+    """a line of text at the bottom, and where the pictures come from. Dark letters with a light edge, readable on everything"""
     import cv2
     p = np.ascontiguousarray(picture)
-    h, w = p.shape[:2]
-    for text, y, size in ((line, h - 22, .62), ("Simulated in MuJoCo", 26, .5)):
-        for color, thick in (((255, 255, 255), 4), ((30, 30, 30), 1)):
-            cv2.putText(p, text, (16, y), cv2.FONT_HERSHEY_SIMPLEX, size * h / 720, color, thick, cv2.LINE_AA)
+    k = p.shape[0] / 720
+    for text, y, size in ((line, p.shape[0] - int(22 * k), .8), ("Simulated in MuJoCo", int(30 * k), .6)):
+        for dx, dy in [(a, b) for a in (-2, -1, 0, 1, 2) for b in (-2, -1, 0, 1, 2)]:
+            cv2.putText(p, text, (int(16 * k) + dx, y + dy), cv2.FONT_HERSHEY_SIMPLEX, size * k, (250, 250, 250), 1, cv2.LINE_AA)
+        cv2.putText(p, text, (int(16 * k), y), cv2.FONT_HERSHEY_SIMPLEX, size * k, (25, 25, 25), 1, cv2.LINE_AA)
     return p
 
 
@@ -88,7 +89,7 @@ def watch(a):
     w = robot_world(Physics(**S["result"]["believed"]))
     st = Station(w, brains, Rulebook() if a.person else Rulebook(patience=99), keep=False)
     st.tell = lambda e: print(f"{e['t']:6.1f} s  {e['what']}" + "".join(f", {k}: {e[k]}" for k in ("reason", "instruction", "by") if e.get(k)), flush=True)
-    st.see = Window(w) if a.live else Camera(st, a.out, a.camera)
+    st.see = Window(w) if a.live else Camera(st, a.out, a.camera, a.height, a.height * 4 // 3, fps=a.fps)
     r = np.random.default_rng(a.seed)
     j = st.work(a.seed, knock_at=None if a.calm else int(r.integers(5, 200)), r=r, limit=1800)
     print(f"{'done' if j.done else 'not done'} after {j.seconds:.0f} s" + (f", {j.person_seconds:.0f} s of them by the person" if j.person_seconds else ""))

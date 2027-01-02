@@ -70,6 +70,7 @@ recovery_loop/
   campaign.py   one complete repeat             exam.py, scores.py   tests and tables
   export.py     LeRobot datasets                watch.py  films
 tests/          pytest
+tools/          the chart in this file
 docs/           how it was done, results, data
 ```
 

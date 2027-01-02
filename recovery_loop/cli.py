@@ -214,6 +214,8 @@ def main(argv=None):
     q.add_argument("--person", action="store_true", help="the stand-in person helps")
     q.add_argument("--live", action="store_true", help="in a window instead of a film")
     q.add_argument("--camera", default="front", choices=["front", "wrist"])
+    q.add_argument("--fps", type=int, default=25, help="pictures per second. 10 draws faster")
+    q.add_argument("--height", type=int, default=720)
     q.add_argument("--eyes", metavar="MODEL", help="let a vision-language model be the monitor, for example qwen3-vl:4b with Ollama")
     q.add_argument("--url", help="address of its server, default http://localhost:11434/v1")
     q.add_argument("--out", default="runs/job.mp4")
