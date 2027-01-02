@@ -38,7 +38,7 @@ def way_out(h):
             return
         if comes_up(h):
             break
-        if -(h.look().wrist + .7853) > .3:                   # no room left to turn back: new grip lower down. It is jammed, it will not fall
+        if h.look().turn > 2.2:                              # no room left to turn back: new grip lower down. It is jammed, it will not fall
             h.take(-.6)
         for _ in range(11):                                  # 11 x 0.12 rad = 76 degrees about the bulb's own axis
             r = h.look()
@@ -54,3 +54,8 @@ def way_out(h):
         h.take(1.5)                                          # a fresh grip along the bulb, wrist at its start
         if h.look().held:
             break
+
+
+def finished(r):
+    """the bulb stands straight in the hole, and the wrist is turned back and has room for screwing"""
+    return r.held and r.depth > .004 and r.aside < .004 and r.lean < .07 and r.turn > .8

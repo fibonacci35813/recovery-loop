@@ -12,7 +12,7 @@ from .world import DT, GRIP_Z, LAMP_TOP, STEPS, World, wrap, yaw_of
 SUB = 5                                   # motor commands per decision
 DECISION = DT * STEPS * SUB               # seconds per decision: 0.1
 DOWN = np.diag([1., -1., -1.])            # the hand pointing straight down
-TURN_MAX, TURN_MIN = 1.55, -1.75          # how far the wrist can turn while the hand points down (radians)
+TURN_MAX, TURN_MIN = 1.55, -1.75          # from here to there a grip is turned, with the hand pointing down (radians). The joint stops at about +3.8 and -1.9
 
 
 # ---------------------------------------------------------------- small rotation helpers
@@ -93,6 +93,13 @@ class Reading:
         self.torque = float(w.torque)
         self.spin = yaw_of(w.bulb_R())                               # the red dot shows how the bulb is turned
         self.light = w.finished()
+
+    @property
+    def turn(self) -> float:
+        """How far the hand is turned, as in hand_rot(lean, turn). The same hand can be a full turn further, and only the wrist joint knows that"""
+        t = lean_and_turn(self.hand_R)[1]
+        about = np.pi / 2 - (self.wrist + .7853)
+        return float(t + 2 * np.pi * np.round((about - t) / (2 * np.pi)))
 
     lean = property(lambda s: float(np.arccos(np.clip(s.axis[2], -1, 1))))
     held = property(lambda s: .052 < s.gap < .0625 and np.linalg.norm(s.hand - s.grip) < .022)

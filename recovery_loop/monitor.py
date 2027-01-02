@@ -91,7 +91,9 @@ class Rules:
     STALL = 14.0                    # seconds without progress anywhere
 
     def __init__(self, plan=None):
+        from .skills import library
         self.plan = plan or {}
+        self.finished = {z: s.finished for z, s in library().items() if s.finished}
 
     def need(self) -> str:
         return "The bulb sits straight in the lamp, screwed in all the way, and it is lit."
@@ -125,7 +127,9 @@ class Rules:
         return None
 
     def restored(self, v: View, instruction: str = "") -> bool:
-        return workable(v)
+        """the scene is workable, and what this way out was meant to do is done"""
+        done = self.finished.get(instruction)
+        return workable(v) and (done is None or bool(done(v.now)))
 
 
 TROUBLE = ["the bulb has fallen over", "the bulb hangs askew in the fingers", "the bulb sits crooked in the lamp and does not turn",

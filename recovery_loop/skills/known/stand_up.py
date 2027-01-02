@@ -78,3 +78,8 @@ def way_out(h):
     h.to(h.p - h.R[:, 2] * .11, speed=.15)
     h.up(.26)
     h.to(h.p, DOWN)
+
+
+def finished(r):
+    """let go: the bulb stands by itself"""
+    return not r.held and r.gap > .07

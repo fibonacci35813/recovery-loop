@@ -30,7 +30,7 @@ RULES = """You write one recovery program for a robot arm in a simulation.
 THE JOB. A Franka arm grips a light bulb (6 cm wide, 11 cm long) that stands in a holder, carries it to a lamp, sets its metal
 cap into the hole (1.5 mm of play) and screws it in clockwise (seen from above), 2.5 turns. With the hand pointing down, `turn` in
 hand_rot(lean, turn) goes from +1.55 (start of a grip) down to -1.75 (end): then a person lets go, turns the hand back to +1.55 and takes a new
-grip. (The "wrist angle" in the reports is minus that, in degrees.) The motor has a hard stop at about turn = -3.6. If the bulb leans by more
+grip. The wrist has hard stops at about turn = +3.8 and -1.9. If the bulb leans by more
 than 3 degrees when the thread catches, it jams after 50 degrees of turning. Turned back by the same amount, it comes free.
 Sizes: the bulb is gripped 70 mm above its metal tip. The glass is a ball of 30 mm radius around that point. The hole of the lamp is
 80 mm above the table (z = 0.080), the holder ring is 22 mm high. Lengths in metres, angles in radians, z is up, the robot stands at (0, 0).
@@ -38,7 +38,7 @@ A lying bulb is not level: its glass lifts it, the axis points about 17 degrees 
 
 THE FAILURE you have to deal with: {reason}.
 
-YOUR PROGRAM is one Python file with these two things at the top level (small helper functions are fine):
+YOUR PROGRAM is one Python file with these three things at the top level (small helper functions are fine):
 
 INSTRUCTION = "one short sentence in the imperative that names the way out"
 
@@ -50,13 +50,16 @@ def way_out(h):     # the program. It must end with a workable scene: either the
                     # look first what is left to do.
                     # You have {seconds:.0f} seconds of robot time.
 
+def finished(r):    # True if this way out is really done (r is a Reading). For example after a new grip: r.held and r.askew < .1
+    ...
+
 `np` and everything in the list below is already there. Do not import anything.
 
 {moves}
 
 h.look() returns a Reading: bulb (position of the metal tip), axis (unit vector from tip to glass), grip (where to hold the bulb),
 lamp (middle of the hole), holder (its middle at table height), hand, hand_R (rotation matrix, third column = where the hand points,
-second column = line along which the fingers close), gap (distance between the fingers, 0.08 = open, 0.06 = holding the bulb), wrist, torque,
+second column = line along which the fingers close), gap (distance between the fingers, 0.08 = open, 0.06 = holding the bulb), turn (of the hand), torque,
 held, lean, askew (angle between bulb and hand), aside (distance of the tip from the middle of the hole), depth (how deep the tip is in the hole).
 Helpers: UP, DOWN (hand pointing straight down), unit(v), frame(points, fingers) -> rotation, Rz(angle), rot(vector), hand_rot(lean, turn),
 lean_and_turn(R) -> (lean x, lean y), turn of a hand that points roughly down. h.p, h.R = last command, h.y.closed = fingers told to close.

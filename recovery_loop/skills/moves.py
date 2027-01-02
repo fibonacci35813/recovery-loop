@@ -6,8 +6,8 @@
     h.by(dp, lean=, turn=)            a small step from where the hand is
     h.up(height)                      straight up to a height above the table
     h.wait(seconds)
-    h.turn_to(turn)                   turn the wrist to `turn` (+1.55 start of a grip, -1.75 end), the long way round if needed, so that it never
-                                      runs into its hard stop. The fingertips stay where they are
+    h.turn_to(turn)                   turn the hand to `turn` (+1.55 start of a grip, -1.75 end), the long way round if needed, so that the wrist
+                                      never runs into its hard stop. The fingertips stay where they are
     h.take(turn)                      take the bulb: open, go up, line the hand up with the bulb's axis, come down along it, close. Works for a bulb
                                       that stands or leans, not for a lying one
     h.carry_upright(p)                move the held bulb so that its tip comes to p, keeping it upright. Returns False if that did not work,
@@ -114,8 +114,10 @@ class Hand:
 
     def turn_to(self, turn, step=.25, tries=40):
         for _ in range(tries):
-            left = turn + (self.look().wrist + .7853)           # the wrist joint knows how far it really is turned
-            if abs(left) < .03:
+            now, told = self.look().turn, lean_and_turn(self.R)[1]
+            told += 2 * np.pi * np.round((now - told) / (2 * np.pi))         # the joint knows how far it really is turned
+            left = turn - told
+            if abs(left) < .01 and abs(turn - now) < .1:
                 return
             self.act(self.p, Rz(float(np.clip(left, -step, step))) @ self.R, self.y.closed)
 

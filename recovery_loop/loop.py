@@ -7,7 +7,7 @@ This is Algorithm 1 of the Recova paper, adapted to a job that lasts 30 seconds 
         done?                      -> the recording goes into "success"
         something is wrong?        -> the recording of this attempt is put aside (never trained on)
             nothing out of place   -> the person finishes the job                       -> "expand"
-            a known way out        -> the recovery model tries it once, 25 s at most    -> "auto", if the scene is workable again
+            a known way out        -> the recovery model tries it once, 25 s at most    -> "auto", if it is done and the scene is workable
             not known, or failed   -> the person does only the way out                  -> "recover"
         stuck twice in one job?    -> the person does the rest of the job               -> "expand"
 
@@ -23,7 +23,7 @@ import numpy as np
 
 from .demos import JOB
 from .mishaps import knock
-from .monitor import UNKNOWN, Rules, Verdict, View, workable
+from .monitor import UNKNOWN, Rules, Verdict, View
 from .person import Person, Tremble
 from .policy import Pilot, revive
 from .recording import Recording
@@ -84,9 +84,10 @@ class Station:
     def __init__(self, w, brains: Brains, book: Rulebook, keep=True, tag=None):
         self.w, self.b, self.book, self.keep, self.tag = w, brains, book, keep, tag or {}
         self.task = Pilot(revive(brains.task), JOB)
-        self.rec = Pilot(revive(brains.recovery), UNKNOWN) if brains.recovery else None
+        self.rec = Pilot(revive(brains.recovery), UNKNOWN, fade=.9) if brains.recovery else None
         self.programs = library()
-        self.monitor = brains.monitor or Rules(read_plan())
+        self.rules = Rules(read_plan())
+        self.monitor = brains.monitor or self.rules
         self.look = getattr(self.monitor, "look", None) or book.look      # a large model needs more time, so it looks less often
         self.see, self.tell, self.doing = None, None, ""                  # for films: what is going on, in words
 
@@ -107,7 +108,7 @@ class Station:
             if verdict is None:
                 break                                              # done, or the bulb is gone, or the whole job ran out of time
             stuck += 1
-            if stuck > 8:
+            if stuck > 20:
                 break
             if not verdict.intact:
                 self._way_out(y, j, verdict, tried)
@@ -215,7 +216,7 @@ class Station:
                 self.programs[w].way_out(Hand(y, 30., exact=True, shake=self.hand))
             except (OutOfTime, BulbGone, Stop):
                 pass
-            good = not y.w.gone() and workable(View(y))
+            good = not y.w.gone() and self.rules.restored(View(y), w)
             self._close(y, log, j, good, w, "person")
             if good:
                 break

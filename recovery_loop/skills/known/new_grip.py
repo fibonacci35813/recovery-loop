@@ -25,3 +25,8 @@ def way_out(h):
         h.up(.24)
         h.turn_to(0.)
         h.to(h.p, DOWN)                      # gripped along its own axis, so a straight hand means a straight bulb
+
+
+def finished(r):
+    """held along its own axis: high up, or in the lamp with room for screwing"""
+    return r.held and r.askew < .1 and (r.hand[2] > .2 or (r.depth > -.01 and r.aside < .015 and r.turn > .8))

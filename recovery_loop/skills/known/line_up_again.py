@@ -24,3 +24,8 @@ def way_out(h):
         return
     h.carry_upright(np.r_[r.bulb[:2], r.lamp[2] + .03])      # straight up first
     into_the_hole(h)
+
+
+def finished(r):
+    """the bulb stands straight in the hole, and the wrist is turned back and has room for screwing"""
+    return r.held and r.depth > .004 and r.aside < .004 and r.lean < .07 and r.turn > .8

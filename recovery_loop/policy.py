@@ -98,10 +98,10 @@ class Pilot:
     """Lets a model drive. At every decision it makes a new plan for the next 8 decisions. What is done is the average of what all
     plans of the last 8 decisions say about this moment, the newer ones count more. That matters a lot: with the newest plan alone
     the recovery model gets out of trouble half as often, because it stops and hesitates where a program had stopped for a moment."""
-    FADE = .8                                               # every older plan counts 20 % less
 
-    def __init__(self, net: Net, instruction: str):
-        self.net, self.say = net, instruction
+    def __init__(self, net: Net, instruction: str, fade=.8):
+        """fade: every older plan counts 20 % less. The recovery model works a little better with 10 % (loop.py)"""
+        self.net, self.say, self.fade = net, instruction, fade
         self.w = words(instruction)
         self.fresh()
 
@@ -117,7 +117,7 @@ class Pilot:
         with torch.no_grad():
             v = self.net(torch.from_numpy(np.r_[y.sense(), self.w])[None])[0].numpy().reshape(AHEAD, 7) * SCALE
         self.plans = [(k + 1, P, Q, c) for k, P, Q, c in self.plans if k + 1 < AHEAD] + [(0, y.p + v[:, :3], [rot(q) @ y.R for q in v[:, 3:6]], v[:, 6])]
-        w = np.array([self.FADE ** k for k, *_ in self.plans])
+        w = np.array([self.fade ** k for k, *_ in self.plans])
         w /= w.sum()
         p = sum(a * P[k] for a, (k, P, _, _) in zip(w, self.plans))
         q = sum(a * unrot(Q[k] @ y.R.T) for a, (k, _, Q, _) in zip(w, self.plans))

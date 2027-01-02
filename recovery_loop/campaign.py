@@ -31,12 +31,12 @@ class Plan:
     """how much of everything"""
     normal: int = 40                  # normal jobs the first model learns from
     explore: int = 250                # jobs in the twin to find mistakes
-    first: int = 80                   # recordings of the best way out per kind of trouble
+    first: int = 100                  # recordings of the best way out per kind of trouble
     second: int = 20                  # recordings of every other way out per kind of trouble
     steps: int = 6000                 # training steps of every model
-    everyday: int = 50                # test starts
-    stuck: int = 40
-    calm: int = 30
+    everyday: int = 40                # test starts
+    stuck: int = 30
+    calm: int = 20
     rivals: bool = True               # also train and test the two rivals
 
 
@@ -161,7 +161,7 @@ class Repeat:
         on_robot = [r for r in T + W if r.about["source"] in ("success", "expand", "recover", "auto")]
         self.S["one"] = state(self.fit(T + as_one(W), 90)[0])
         a, b = minutes(in_twin), minutes(on_robot)
-        n = [int(m * 60 / 20) + 4 for m in (a, b)]
+        n = [int(m * 60 / 25) + 6 for m in (a, b)]                   # a job takes 28 s, and a few do not work out
         more = until(normal_jobs(range(self.base + 300_000, self.base + 300_000 + n[0]), self.believed), a)
         more += until([r for r in each(partial(robot_normal_job, believed=self.believed), range(self.base + 400_000, self.base + 400_000 + n[1]), 4) if r], b)
         N = recording.load(self._file("twin_task.npz")) + more

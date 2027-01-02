@@ -10,7 +10,7 @@ from functools import partial
 import numpy as np
 
 from .mishaps import direction
-from .monitor import View, workable
+from .monitor import Rules, View
 from .person import Tremble
 from .recording import Recording
 from .robot import Try, rot
@@ -43,12 +43,12 @@ def one(task, physics: Physics):
         pass
     except Exception:
         return None
-    if y.w.gone() or not workable(View(y)) or len(y.log) < 3:
+    if y.w.gone() or not Rules().restored(View(y), instruction) or len(y.log) < 3:
         return None
     return y.log.close(y)
 
 
-def ways_out(moments, physics=Physics(), first=80, second=20, most=6, seed=0, log=print, plan=None):
+def ways_out(moments, physics=Physics(), first=100, second=20, most=6, seed=0, log=print, plan=None):
     """first: wanted recordings per kind of trouble with the best way out. second: the same with every other way out of the plan.
     most: a moment is used at most this often"""
     from .work import each

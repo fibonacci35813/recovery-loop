@@ -26,7 +26,7 @@ def describe(y: Try) -> str:
     return (f"bulb tip at ({mm(r.bulb)}) mm, bulb axis ({', '.join(f'{a:.2f}' for a in r.axis)}), leans {deg(r.lean)} deg; lamp hole at ({mm(r.lamp)}), "
             f"tip is {1000 * r.aside:.1f} mm beside the middle and {1000 * r.depth:.1f} mm deep; holder at ({mm(r.holder)}); "
             f"fingertips at ({mm(r.hand)}), hand points ({', '.join(f'{a:.2f}' for a in r.hand_R[:, 2])}), fingers {1000 * r.gap:.0f} mm apart and told to be "
-            f"{'closed' if y.closed else 'open'}, holding the bulb: {'yes' if r.held else 'no'}, bulb against hand {deg(r.askew)} deg, wrist angle {deg(r.wrist + .7853)} deg")
+            f"{'closed' if y.closed else 'open'}, holding the bulb: {'yes' if r.held else 'no'}, bulb against hand {deg(r.askew)} deg, hand turned {deg(r.turn)} deg")
 
 
 def run(y: Try, skill, seconds=TIME, log=None, **k):
@@ -44,7 +44,7 @@ def run(y: Try, skill, seconds=TIME, log=None, **k):
         end = f"error: {type(e).__name__}: {e}"
     log, y.log = y.log, None
     v = View(y)
-    good = workable(v)
+    good = workable(v) and (skill.finished is None or bool(skill.finished(v.now)))
     return good, end, log
 
 
