@@ -2,9 +2,9 @@
 
 A robot learns a job. It gets stuck. It learns the way out, tries again, and every time something new goes wrong, that becomes a new lesson.
 
-This is a small version of the loop in NVIDIA's [Recova paper](https://arxiv.org/abs/2610.01178), made to run on a laptop. A simulated robot arm screws a light bulb into a lamp. Somebody bumps into the arm, the bulb falls over, hangs askew, jams in the thread. Two small neural networks deal with it: one does the job, the other one only knows ways out.
+Everything runs on a laptop. A simulated robot arm screws a light bulb into a lamp. Somebody bumps into the arm, the bulb falls over, hangs askew, jams in the thread. Two small neural networks deal with it: one does the job, the other one only knows ways out.
 
-**Everything here is simulated.** A second simulation with different physics plays the part of the real robot. See [what is the same as in the paper and what is different](docs/SAME_AND_DIFFERENT.md).
+**Everything here is simulated.** A second simulation with different physics plays the part of the real robot. See [what is simplified, and what that means](docs/SIMPLIFICATIONS.md).
 
 ![A robot arm carries a light bulb to a lamp. The arm is knocked and the bulb falls on the table. The arm picks it up, stands it in its holder, and then screws it into the lamp](docs/pictures/job.gif)
 
@@ -121,5 +121,5 @@ docs/           how it was done, results, data
 
 ## Thanks
 
-The idea of the loop is from the Recova authors. The arm is the Franka Panda model of [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie) (Apache 2.0, its licence is in the folder). The physics is [MuJoCo](https://mujoco.org).
+The arm is the Franka Panda model of [MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie) (Apache 2.0, its licence is in the folder). The physics is [MuJoCo](https://mujoco.org).
 The code and the recovery programs were written with Claude.

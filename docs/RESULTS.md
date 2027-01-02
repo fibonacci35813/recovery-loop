@@ -2,7 +2,7 @@
 
 Two experiments on one day, 2 January 2027. What counted as passed was written down before each of them: [PASS_MARKS.md](PASS_MARKS.md).
 
-1. **The loop as in the paper.** Four complete repeats (numbers 10 to 13). Each one made its own recordings, trained its own models and had its own tests. Six were planned, the time was enough for four. All numbers: [results/scores.md](../results/scores.md)
+1. **The loop as it was first built.** Four complete repeats (numbers 10 to 13). Each one made its own recordings, trained its own models and had its own tests. Six were planned, the time was enough for four. All numbers: [results/scores.md](../results/scores.md)
 2. **With homework between the rounds.** The four rounds once more, with new jobs and new tests (numbers 110 to 113). All numbers: [results/homework/scores.md](../results/homework/scores.md)
 
 **Everything is simulated.** "Robot" means the second simulation with the different physics.

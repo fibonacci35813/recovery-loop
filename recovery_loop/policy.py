@@ -3,7 +3,6 @@
 Both are the same small network. It gets the readings and an instruction, and answers with the
 next 8 decisions. The TASK model is told "Screw the bulb into the lamp." The RECOVERY model is
 told which way out to take, for example "Lift the bulb off the rim and line it up again."
-The paper does the same with two copies of a large model (pi0.5).
 """
 from __future__ import annotations
 
