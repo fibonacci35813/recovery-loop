@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import argparse
+import collections
 import glob
 import os
 import sys
@@ -20,6 +21,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIT = os.path.join(HERE, "twin_fit.json")          # the fit that came with the project. `recovery-loop fit` writes your own
+TRAINED = os.path.join(HERE, "trained")            # trained models that came with the project, for `recovery-loop watch`
 
 
 def believed(path=None):
@@ -165,6 +167,9 @@ def export(a):
     out = a.out or os.path.join(folder, "lerobot")
     cams = () if a.no_pictures else ("front", "wrist")
     for name, R in (("task", task), ("recovery", rec)):
+        if a.each:                                                  # the same number of every kind
+            n = collections.Counter()
+            R = [r for r in R if (n.update([(r.about["source"], r.about["instruction"])]) or n[r.about["source"], r.about["instruction"]] <= a.each)]
         if R:
             write(R[:a.most] if a.most else R, os.path.join(out, name), cams, a.size, shadows=a.shadows)
 
@@ -206,10 +211,10 @@ def main(argv=None):
     q.add_argument("run", nargs="?", help="folder of the run, default: the last one")
     q.add_argument("--out")
     q = add("watch", watch, "one job as a film or live")
-    q.add_argument("--run", help="folder of a run, default: the last one")
+    q.add_argument("--run", help="folder of a run of yours, for example runs/quick. Default: the trained models that came with the project")
     q.add_argument("--repeat", type=int, help="which repeat, default: the first one")
     q.add_argument("--who", default="after the rounds + recovery model, then programs", help="which of the trained systems")
-    q.add_argument("--seed", type=int, default=1, help="start of the job")
+    q.add_argument("--seed", type=int, default=4, help="start of the job")
     q.add_argument("--calm", action="store_true", help="no knock")
     q.add_argument("--person", action="store_true", help="the stand-in person helps")
     q.add_argument("--live", action="store_true", help="in a window instead of a film")
@@ -223,6 +228,7 @@ def main(argv=None):
     q.add_argument("--run", help="folder of a run, default: the last one")
     q.add_argument("--seed", type=int, help="only this repeat")
     q.add_argument("--most", type=int, help="at most so many recordings per dataset")
+    q.add_argument("--each", type=int, help="at most so many recordings per source and sentence, for a small mixed sample")
     q.add_argument("--size", type=int, default=224)
     q.add_argument("--shadows", action="store_true", help="nicer pictures, slow without a graphics card")
     q.add_argument("--no-pictures", action="store_true")

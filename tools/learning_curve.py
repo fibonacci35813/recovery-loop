@@ -23,7 +23,7 @@ from recovery_loop.twin import robot_world
 from recovery_loop.work import cores, each
 from recovery_loop.world import Physics
 
-SEEDS = (0, 1, 2)
+SEEDS = (0, 1)
 
 
 def one(moment, model, believed, ways):
@@ -49,7 +49,7 @@ def main(folder, out):
     plan = read_plan()
     T = [m for d in D for k, m in pickle.load(open(os.path.join(d, "starts.pkl"), "rb")) if k == "stuck" and m["reason"] in plan]
     J = json.load(open(out)) if os.path.exists(out) else dict(pool=len(W), tests=len(T), points=[])
-    sizes = [n for n in (100, 200, 400, 800, 1600, 3200) if n < len(W)] + [len(W)]
+    sizes = [n for n in (100, 200, 400, 800, 1600, 3200) if n < .75 * len(W)] + [len(W)]
     print(f"{len(W)} recordings, {len(T)} stuck starts from {len(D)} repeats", flush=True)
 
     def keep(**k):

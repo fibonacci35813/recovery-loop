@@ -6,7 +6,9 @@ This is a small version of the loop in NVIDIA's [Recova paper](https://arxiv.org
 
 **Everything here is simulated.** A second simulation with different physics plays the part of the real robot. See [what is the same as in the paper and what is different](docs/SAME_AND_DIFFERENT.md).
 
-<!-- film -->
+![A robot arm carries a light bulb to a lamp. The arm is knocked and the bulb falls on the table. The arm picks it up, stands it in its holder, and then screws it into the lamp](docs/pictures/job.gif)
+
+*One job, 2.2 times faster than it happened. After 15 seconds something bumps into the arm and the bulb falls. The recovery model stands it up again, the task model goes on, loses its grip, gets a new one, and the lamp is lit after 62 seconds.*
 
 ## Try it
 
@@ -19,8 +21,8 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[data]"
 
 recovery-loop doctor      # does this computer have what it needs?
+recovery-loop watch       # the job from the film above, with the trained models that come with the project: runs/job.mp4   (--live: in a window)
 recovery-loop quick       # the whole loop in small, about 10 minutes
-recovery-loop watch       # a film of one job, in runs/job.mp4   (--live: in a window)
 ```
 
 The full experiment, about an hour per repeat, one repeat per processor core at a time. Stop it whenever you like, the same command goes on from there:
@@ -69,8 +71,9 @@ recovery_loop/
   loop.py       stations, monitor, models, person: one round
   campaign.py   one complete repeat             exam.py, scores.py   tests and tables
   export.py     LeRobot datasets                watch.py  films
+  trained/      the models of one repeat, for watching
 tests/          pytest
-tools/          the chart in this file
+tools/          the chart in this file, and the learning curve
 docs/           how it was done, results, data
 ```
 

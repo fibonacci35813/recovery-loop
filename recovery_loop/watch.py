@@ -71,11 +71,11 @@ def watch(a):
     import torch
 
     from .campaign import models
-    from .cli import newest
+    from .cli import TRAINED
     from .twin import robot_world
-    folder = newest(a.run)
+    folder = a.run or TRAINED
     n = a.repeat if a.repeat is not None else min(int(d.rsplit("_", 1)[1]) for d in glob.glob(os.path.join(folder, "repeat_*")))
-    S = torch.load(os.path.join(folder, f"repeat_{n}", "state.pt"), weights_only=False)
+    S = torch.load(os.path.join(folder, f"repeat_{n}", "state.pt"), weights_only=True)
     M = models(folder, n)
     if a.who not in M:
         raise SystemExit("--who must be one of:\n  " + "\n  ".join(M))

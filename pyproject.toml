@@ -22,4 +22,4 @@ recovery-loop = "recovery_loop.cli:main"
 include = ["recovery_loop*"]
 
 [tool.setuptools.package-data]
-recovery_loop = ["assets/**/*"]
+recovery_loop = ["assets/**/*", "trained/**/*", "twin_fit.json", "skills/known/plan.json"]

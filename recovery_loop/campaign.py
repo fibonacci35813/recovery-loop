@@ -78,7 +78,7 @@ class Repeat:
         self.base = 10_000_000 * (seed + 1)                          # every repeat has its own numbers for all random starts
         self.log, self.t = log, time.time()
         f = os.path.join(self.d, "state.pt")
-        self.S = torch.load(f, weights_only=False) if os.path.exists(f) else dict(stages=[], seconds=0.)
+        self.S = torch.load(f, weights_only=True) if os.path.exists(f) else dict(stages=[], seconds=0.)
         self.R = self.S.get("result") or dict(seed=seed, plan=asdict(self.plan), book=asdict(self.book), believed=asdict(believed), rounds=[], exam={})
         torch.set_num_threads(threads())
 
@@ -92,7 +92,7 @@ class Repeat:
         self.S["stages"].append(stage)
         self.S["seconds"] += time.time() - self.t
         self.t = time.time()
-        self.S["result"] = self.R
+        self.S["result"] = self.R = json.loads(json.dumps(self.R, default=float))       # plain lists and numbers, so that the file opens without trusting it
         torch.save(self.S, self._file("state.pt.new"))
         os.replace(self._file("state.pt.new"), self._file("state.pt"))
         with open(self._file("result.json"), "w") as f:
@@ -215,7 +215,7 @@ def run(seed, believed, plan=None, book=None, out="runs/full", log=print):
 
 def models(folder, seed) -> dict[str, Brains]:
     """the trained models of a finished repeat"""
-    S = torch.load(os.path.join(folder, f"repeat_{seed}", "state.pt"), weights_only=False)
+    S = torch.load(os.path.join(folder, f"repeat_{seed}", "state.pt"), weights_only=True)
     r = Repeat.__new__(Repeat)
     r.S, r.plan = S, Plan(**S["result"]["plan"])
     return r.contestants()
