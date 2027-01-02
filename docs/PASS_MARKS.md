@@ -50,3 +50,8 @@ Two mistakes of ours came to light when the first two repeats (numbers 0 and 1) 
 What the stopped repeats had shown until then (percent of jobs finished; everyday / stuck / calm): first model 58 / 15 / 63 and 56 / 25 / 60, first model with programs 98 / 95 / 97 and 94 / 98 / 100, first model with recovery model 66 / 58 / 80 and 70 / 58 / 73, task model after the rounds 56 / 45 / 90 and 78 / 55 / 73. The person was needed in 11 and 24 of 40 jobs in round 1, and in 8 and 11 in round 4.
 
 **From 08:05 on:** numbers 10 to 15. The pass marks stay as they are. To save time there are fewer starts per repeat: 40 everyday, 30 stuck, 20 calm. The recovery model gets up to 100 recordings per kind of trouble from the best program instead of 80, and its older plans fade by 10 % instead of 20 % (both chosen on the development moments).
+
+## 09:55: four repeats instead of six
+
+A repeat takes about 80 minutes, two run at the same time, and the night is nearly over. So we stop after four repeats (numbers 10 to 13). This was decided and written down before the tests of 12 and 13 had begun.
+What could be seen by then: the results of 10 and 11, and the first three rounds of 12 and 13, in which the person did not have to help less and less. The remaining time goes into finding out why.
