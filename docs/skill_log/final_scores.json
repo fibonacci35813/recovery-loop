@@ -5,7 +5,7 @@
   "moments": 42,
   "workable": 42,
   "then_finished": 42,
-  "seconds": 7.2,
+  "seconds": 4.9,
   "lost_work": 0.0
  },
  {
@@ -14,7 +14,7 @@
   "moments": 27,
   "workable": 24,
   "then_finished": 24,
-  "seconds": 9.1,
+  "seconds": 7.4,
   "lost_work": 0.0
  },
  {
@@ -23,7 +23,7 @@
   "moments": 27,
   "workable": 21,
   "then_finished": 21,
-  "seconds": 8.1,
+  "seconds": 6.0,
   "lost_work": 0.07
  },
  {
@@ -41,8 +41,8 @@
   "moments": 20,
   "workable": 13,
   "then_finished": 13,
-  "seconds": 7.4,
-  "lost_work": 0.64
+  "seconds": 5.8,
+  "lost_work": 0.59
  },
  {
   "reason": "the bulb hangs askew in the fingers",
@@ -50,16 +50,16 @@
   "moments": 20,
   "workable": 13,
   "then_finished": 13,
-  "seconds": 8.4,
+  "seconds": 7.0,
   "lost_work": 0.61
  },
  {
   "reason": "the robot has lost the bulb",
   "instruction": "Take a new grip on the bulb.",
   "moments": 11,
-  "workable": 9,
-  "then_finished": 9,
-  "seconds": 5.6,
+  "workable": 8,
+  "then_finished": 7,
+  "seconds": 3.6,
   "lost_work": 0.0
  },
  {
@@ -77,7 +77,7 @@
   "moments": 3,
   "workable": 3,
   "then_finished": 3,
-  "seconds": 5.5,
+  "seconds": 3.0,
   "lost_work": 0.0
  },
  {
@@ -86,7 +86,7 @@
   "moments": 3,
   "workable": 3,
   "then_finished": 3,
-  "seconds": 5.5,
+  "seconds": 3.0,
   "lost_work": 0.0
  }
 ]
