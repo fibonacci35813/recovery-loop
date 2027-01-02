@@ -131,7 +131,10 @@ def skills(a):
         brain = (lambda k: agent.who("files", folder=os.path.join(out, "questions", k))) if a.brain == "files" else agent.who(a.brain, a.model, a.url)
     folder = agent.found_folder() if a.keep else os.path.join(out, "found")
     os.makedirs(folder, exist_ok=True)
-    discover.discover(sd, range(100_000, 100_000 + a.jobs), brain, physics=p, out=out, folder=folder, attempts=a.attempts, least=a.least)
+    known = os.path.join(HERE, "skills", "known") if a.keep or a.brain == "none" else None
+    if not known:
+        print("starting with nothing: the ways out that came with the project are not used here")
+    discover.discover(sd, range(100_000, 100_000 + a.jobs), brain, physics=p, out=out, folder=folder, attempts=a.attempts, least=a.least, known=known)
     print(f"programs and plan: {folder}\nall attempts: {out}")
 
 
@@ -197,13 +200,13 @@ def main(argv=None):
     q = add("fit", fit, "fit the twin to three test movements")
     q.add_argument("--out")
     q = add("skills", skills, "find what goes wrong and get ways out written")
-    q.add_argument("--brain", choices=["none", "files", "openai", "anthropic"], default="files", help="files: questions and answers as text files, works with any chat. openai: any server with that format, for example Ollama")
+    q.add_argument("--brain", choices=["none", "files", "openai", "anthropic"], default="files", help="files: questions and answers as text files, works with any chat. openai: any server with that format, for example Ollama. none: only count what goes wrong and test the ways out that came with the project")
     q.add_argument("--model", help="name of the language model")
     q.add_argument("--url", help="address of the server, default http://localhost:11434/v1 (Ollama)")
     q.add_argument("--jobs", type=int, default=400, help="jobs in the twin")
     q.add_argument("--least", type=int, default=6, help="a kind of trouble must have happened this often")
     q.add_argument("--attempts", type=int, default=5)
-    q.add_argument("--keep", action="store_true", help="put the programs into recovery_loop/skills/found, so that all other commands use them")
+    q.add_argument("--keep", action="store_true", help="start with the ways out that came with the project, and put new programs into recovery_loop/skills/found, so that all other commands use them")
     q.add_argument("--out")
     q = add("run", run, "the full experiment")
     q.add_argument("--repeats", type=int, default=6)
