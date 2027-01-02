@@ -21,7 +21,7 @@ from __future__ import annotations
 import mujoco as mj
 import numpy as np
 
-from ..robot import DECISION, DOWN, Reading, Try, Rz, hand_rot, lean_and_turn, lean_rot, rot, toward, toward_rot, unrot  # noqa: F401 (programs use these)
+from ..robot import DECISION, DOWN, WALLS, Reading, Try, Rz, hand_rot, lean_and_turn, lean_rot, rot, toward, toward_rot, unrot  # noqa: F401 (programs use these)
 
 UP = np.array([0., 0., 1.])
 
@@ -73,7 +73,7 @@ class Hand:
             raise BulbGone
         p = np.asarray(p, float).copy()
         if self.shake:
-            p[2] = np.clip(p[2], .012, .55)
+            p = np.clip(p, WALLS[0], WALLS[1])
             y.go(*self.shake.shake(y, p, R), closed, wanted=(p, R))
             self._p, self._R = p, np.asarray(R, float).copy()
         else:

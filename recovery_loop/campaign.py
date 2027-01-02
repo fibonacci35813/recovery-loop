@@ -16,7 +16,7 @@ from functools import partial
 import torch
 
 from . import exam, recording
-from .collect import registered, ways_out
+from .collect import homework, registered, ways_out
 from .demos import JOB, normal_job, normal_jobs
 from .explore import explore
 from .loop import Brains, Rulebook, one_round, tally
@@ -33,11 +33,13 @@ class Plan:
     explore: int = 250                # jobs in the twin to find mistakes
     first: int = 100                  # recordings of the best way out per kind of trouble
     second: int = 20                  # recordings of every other way out per kind of trouble
+    homework: int = 0                 # recordings in the twin after every round, of what the recovery model could not do on the robot
     steps: int = 6000                 # training steps of every model
     everyday: int = 40                # test starts
     stuck: int = 30
     calm: int = 20
     rivals: bool = True               # also train and test the two rivals
+    only: tuple = ()                  # test only these contestants
 
 
 SMALL = Plan(normal=16, explore=40, first=8, second=3, steps=1500, everyday=6, stuck=4, calm=4, rivals=False)
@@ -112,6 +114,8 @@ class Repeat:
                 s = r.about["source"]
                 T += [r] if s in ("success", "expand") else []
                 W += [r] if s in ("recover", "auto") else []
+            if os.path.exists(self._file(f"homework_{k}.npz")):
+                W += recording.load(self._file(f"homework_{k}.npz"))
         return T, W
 
     # ---- the stages
@@ -150,6 +154,12 @@ class Repeat:
         self.say(f"round {k}: {t['done_without_person']} of {t['jobs']} done without help ({t['done_at_once']} at once), person needed in {t['person_needed']} "
                  f"({t['person_seconds_per_job']} s per job), ways out by the model {t['ways_out_by_model_worked']} of {t['ways_out_by_model']}")
         recording.save(self._file(f"round_{k}.npz"), got)
+        failures = [f for j in J for f in j.failures]
+        if self.plan.homework and failures:
+            H = homework(failures, self.believed, self.plan.homework, seed=self.base + 500_000 + 10_000 * k)
+            t["homework"] = dict(failures=len(failures), recordings=len(H), minutes=round(minutes(H), 1), ways_out=collections.Counter(r.about["instruction"] for r in H))
+            self.say(f"homework in the twin: {len(H)} recordings ({minutes(H):.1f} min) of {len(failures)} failed tries")
+            recording.save(self._file(f"homework_{k}.npz"), H)
         T, W = self.recordings(k)
         S["task"], S["rec"] = state(self.fit(T, 10 * k)[0]), state(self.fit(W, 10 * k + 1)[0])
         S["known"] = registered(W, self.book.enough)
@@ -157,7 +167,7 @@ class Repeat:
     def rivals(self):
         """the same amount of data, used in another way: everything in one model, or only normal jobs"""
         T, W = self.recordings(self.book.rounds)
-        in_twin = [r for r in W if r.about["source"] == "twin way out"]
+        in_twin = [r for r in W if r.about["source"] in ("twin way out", "homework")]
         on_robot = [r for r in T + W if r.about["source"] in ("success", "expand", "recover", "auto")]
         self.S["one"] = state(self.fit(T + as_one(W), 90)[0])
         a, b = minutes(in_twin), minutes(on_robot)
@@ -200,7 +210,7 @@ class Repeat:
                 f()
                 self.keep(name)
         for name in self.contestants():
-            if "test " + name not in self.S["stages"]:
+            if "test " + name not in self.S["stages"] and (not self.plan.only or name in self.plan.only):
                 self.test(name)
                 self.keep("test " + name)
         self.R["took_minutes"] = round(self.S["seconds"] / 60, 1)

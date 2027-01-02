@@ -12,6 +12,7 @@ from .world import DT, GRIP_Z, LAMP_TOP, STEPS, World, wrap, yaw_of
 SUB = 5                                   # motor commands per decision
 DECISION = DT * STEPS * SUB               # seconds per decision: 0.1
 DOWN = np.diag([1., -1., -1.])            # the hand pointing straight down
+WALLS = np.array([[.25, -.42, .012], [.74, .42, .55]])      # the fingertips are never sent outside this box (metres). Beyond it the arm twists itself and does not come back
 TURN_MAX, TURN_MIN = 1.55, -1.75          # from here to there a grip is turned, with the hand pointing down (radians). The joint stops at about +3.8 and -1.9
 
 
@@ -129,8 +130,7 @@ class Try:
 
     def go(self, p, R, closed, wanted=None):
         """Carry out one decision. wanted: what was meant (p, R), if the hand trembled. Recordings keep what was meant."""
-        p = np.asarray(p, float).copy()
-        p[2] = np.clip(p[2], .012, .55)
+        p = np.clip(np.asarray(p, float), WALLS[0], WALLS[1])
         R = np.asarray(R, float)
         p0, R0 = self.p, self.R
         v = unrot(R @ R0.T)

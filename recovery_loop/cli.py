@@ -163,7 +163,7 @@ def export(a):
         for f in sorted(glob.glob(os.path.join(d, "*.npz"))):
             for r in load(f):
                 s = r.about["source"]
-                (task if s in ("twin job", "success", "expand") else rec if s in ("twin way out", "recover", "auto") else []).append(r)
+                (task if s in ("twin job", "success", "expand") else rec if s in ("twin way out", "homework", "recover", "auto") else []).append(r)
     out = a.out or os.path.join(folder, "lerobot")
     cams = () if a.no_pictures else ("front", "wrist")
     for name, R in (("task", task), ("recovery", rec)):

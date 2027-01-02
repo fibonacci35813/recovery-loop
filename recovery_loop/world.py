@@ -386,6 +386,7 @@ class World:
         d.mocap_pos[:], d.eq_active[:] = s["mocap"], s["on"]
         for k in self.MEMORY:
             setattr(self, k, copy.deepcopy(s["memory"][k]))
+        self._place_furniture()                                     # the lamp stands as high as this physics says
         self._flicker = np.random.default_rng(self._tick + 77)
         self.on_step = None
         mj.mj_forward(m, d)

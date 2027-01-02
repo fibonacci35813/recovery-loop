@@ -11,8 +11,9 @@ This is Algorithm 1 of the Recova paper, adapted to a job that lasts 30 seconds 
             not known, or failed   -> the person does only the way out                  -> "recover"
         stuck twice in one job?    -> the person does the rest of the job               -> "expand"
 
-After the round: task model    <- old recordings + success + expand
+After the round: task model     <- old recordings + success + expand
                  recovery model <- old recordings + recover + auto
+                                   + homework: every failed try of the recovery model is practised in the twin (collect.py)
 """
 from __future__ import annotations
 
@@ -69,6 +70,7 @@ class Job:
     person_seconds: float = 0.
     events: list = field(default_factory=list)
     recordings: list = field(default_factory=list)
+    failures: list = field(default_factory=list)            # the moments at which the recovery model tried and failed: homework for the twin
 
     tell: object = field(default=None, repr=False)      # called with every event, for watching
 
@@ -175,7 +177,7 @@ class Station:
         log = self._record(y, "auto", z, "model", reason)
         self.rec.tell(z)
         self.doing = f"Recovery model: {z}"
-        v, good = View(y), False
+        v, good, start = View(y), False, y.moment() if self.keep else None
         y.p, y.R = y.w.hand_pos(), y.w.hand_R()
         for k in range(1, self.book.way_out + 1):
             y.go(*self.rec.next(y))
@@ -186,6 +188,8 @@ class Station:
                 good = True
                 break
         self._close(y, log, j, good, z, "recovery model")
+        if start and not good:
+            j.failures.append(dict(start, reason=reason, instruction=z, seed=j.seed))
         return good
 
     def _by_program(self, y, j, z, reason):

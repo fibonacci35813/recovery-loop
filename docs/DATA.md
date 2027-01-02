@@ -10,6 +10,7 @@
 | `expand` | the stand-in person, after the robot was stuck twice or stalled | the job | task model |
 | `recover` | the stand-in person, only the way out | the way out | recovery model |
 | `auto` | the recovery model. Only if the monitor said that the scene is workable again | the way out | recovery model |
+| `homework` | a program, in the twin, from a moment in which the recovery model had failed on the robot | the way out | recovery model |
 | `failed` | everybody, everything that did not work. `tried` says what it was meant to be | | never |
 
 Every recording also has `by` (person, program or model), `reason` (what was wrong before), `round` and `station`.

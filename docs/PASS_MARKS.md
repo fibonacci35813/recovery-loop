@@ -59,3 +59,26 @@ What could be seen by then: the results of 10 and 11, and the first three rounds
 ## 11:03: the outcome
 
 Repeats 10 to 13 are finished. Marks 1, 3 and 4 are passed, mark 2 is missed. Everything about it is in [RESULTS.md](RESULTS.md).
+
+## 12:10: a second experiment, with homework between the rounds
+
+Why did the person not have to help less? We looked at the recordings of repeats 10 to 13 after their results were in:
+
+- Of the normal jobs that the full system did not finish, half ended with the bulb on the table. The program stands it up in 86 of 90 first tries, the recovery model in 40 of 100.
+- The recovery model gets better with more recordings from the twin, and most of all at standing the bulb up. But the rounds add only about 70 recordings of ways out to the 490 from the twin.
+- 31 of 99 tries to take a new grip began with a hand that leaned by more than 30 degrees, often with a twisted arm far away from the bulb. All of those failed.
+
+So three things are changed:
+
+1. **Homework.** Every try of the recovery model that failed on the robot is set up again in the twin, in many small variations, and the program shows what to do. Up to 160 recordings after every round (`homework` in `collect.py`).
+2. Standing the bulb up counts as done only when the hand is upright again. Before, the recovery model was stopped as soon as it had let go, with a leaning hand, and the task model did not know how to go on from there.
+3. Virtual walls: the fingertips are never sent outside a box around the table.
+
+**What is tested.** The four finished repeats keep their first model and their first recovery model. Everything after that is new: the jobs in the rounds and all test starts (numbers 110 to 113). Two contestants, both under the new rules: first model + first recovery model, and the full system after the four rounds.
+
+**The marks**
+
+5. In round 4 the person has to help in at most half as many jobs as in round 1. (Mark 2 again.)
+6. The rounds are worth it: on normal jobs and stuck starts together (70 per repeat) the full system after the rounds finishes at least 5 points more than the first model with the first recovery model, and the 95 % range stays above zero.
+
+Known before this was written: on 48 development jobs per repeat, homework from one batch of failures changed the finished jobs from 36 to 44 (repeat 11), from 38 to 43 (repeat 10) and from 41 to 40 (repeat 12).

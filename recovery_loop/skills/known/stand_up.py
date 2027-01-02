@@ -81,5 +81,5 @@ def way_out(h):
 
 
 def finished(r):
-    """let go: the bulb stands by itself"""
-    return not r.held and r.gap > .07
+    """let go, and the hand is high and upright again. From a leaning hand the task model does not know how to go on"""
+    return not r.held and r.gap > .07 and r.hand[2] > .2 and -r.hand_R[2, 2] > .97

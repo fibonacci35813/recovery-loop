@@ -82,3 +82,24 @@ def test_a_station_gets_help_and_sorts_its_recordings(jobs):
             assert r.about["round"] == 1 and len(r) > 2
             if r.about["source"] == "recover":
                 assert r.about["by"] == "person" and r.about["reason"]
+
+
+def test_homework(jobs):
+    """a try that failed on the robot is set up in the twin at the same place, with our physics, and the program shows what to do"""
+    from conftest import lying
+
+    from recovery_loop.collect import copied, homework
+    from recovery_loop.twin import ROBOT_WORLD
+    from recovery_loop.world import Physics
+    z, believed = "Stand the fallen bulb up in its holder.", Physics(arm_stiffness=.59, delay=.04, lamp_height=.0035)
+    here = Try(robot_world(believed), moment=dict(lying().moment()))
+    here.w.set_physics(ROBOT_WORLD)
+    sd = state(train(jobs, steps=5)[0])                                 # this recovery model knows nothing, so its try fails
+    st = Station(here.w, Brains(sd, sd, (z,), person=False), Rulebook(way_out=20, attempt=40))
+    j = st.work(moment=dict(here.moment(), seed=3), limit=60)
+    assert j.failures and j.failures[0]["instruction"] == z
+    there = Try(twin(believed), moment=copied(j.failures[0], believed))
+    assert there.w.physics == believed and abs(there.w.d.mocap_pos[there.w.m_lamp][2] - .0035) < 1e-9
+    assert np.allclose(there.w.bulb_pos(), j.failures[0]["world"]["q"][there.w.qb:there.w.qb + 3])
+    H = homework(j.failures[:1], believed, want=2)
+    assert len(H) == 2 and all(r.about["source"] == "homework" and r.about["by"] == "program" and r.about["instruction"] == z for r in H)

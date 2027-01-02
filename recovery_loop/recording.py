@@ -3,7 +3,7 @@
 Because the pose of everything is kept, pictures can be drawn later from any camera.
 Every recording also carries its history (where it comes from), as in the Recova paper:
 
-    source       "twin job", "twin way out", "success", "expand", "recover", "auto" or "failed"
+    source       "twin job", "twin way out", "success", "expand", "recover", "auto", "homework" or "failed"
     instruction  the sentence the robot was given
     by           who was moving the hand: "person", "program" or "model"
 """

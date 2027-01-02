@@ -1,10 +1,14 @@
 """Step 3 of the loop: recordings of ways out, made by the programs in the twin.
 
 Every stuck moment is used several times. The first time as it is, later with the hand moved a little, so that no two
-recordings are the same. Only recordings that end in a workable scene are kept."""
+recordings are the same. Only recordings that end in a workable scene are kept.
+
+ways_out():  before the first round, from the moments in which the first model got stuck in the twin.
+homework():  between two rounds, from the moments in which the recovery model failed on the robot."""
 from __future__ import annotations
 
 import collections
+from dataclasses import asdict
 from functools import partial
 
 import numpy as np
@@ -29,14 +33,37 @@ def nudge(y: Try, r):
         y.go(y.p + dp, dR @ y.R, y.closed)
 
 
-def one(task, physics: Physics):
+def copied(moment, physics: Physics):
+    """A moment of the robot, set up again in the twin: everything at the same place, but with our physics.
+    Here the places are copied exactly. With a real robot they have to be read from the cameras."""
+    s = moment["world"]
+    return dict(moment, world=dict(s, physics=asdict(physics), memory=dict(s["memory"], _queue=[])))
+
+
+def elsewhere(y: Try, r):
+    """a bulb that lies on the table lies up to 3 cm further and is turned by up to 30 degrees, if nothing is in the way there"""
+    v = y.read(exact=True)
+    if v.held or v.lean < .6 or v.bulb[2] > .06:
+        return
+    for _ in range(20):
+        Q = rot([0, 0, r.uniform(-.52, .52)])
+        p, a = v.bulb + np.r_[r.uniform(-.03, .03, 2), .001], Q @ v.axis
+        ends = [p, p + .045 * a, p + .09 * a]                      # tip, middle and glass of the bulb
+        if all(np.linalg.norm((e - x)[:2]) > .06 for e in ends for x in (v.lamp, v.holder)) and all(np.linalg.norm(e - v.hand) > .06 for e in ends):
+            y.w.set_bulb(p, Q @ y.w.bulb_R())
+            return
+
+
+def one(task, physics: Physics, source="twin way out"):
     moment, instruction, k, seed = task
     r = np.random.default_rng(seed)
     y = Try(twin(physics), moment=moment)
     if k:
+        if source == "homework":
+            elsewhere(y, r)
         nudge(y, r)
     y.n = 0
-    y.log = Recording(source="twin way out", instruction=instruction, by="program", reason=moment["reason"], moment=moment["seed"], copy=k)
+    y.log = Recording(source=source, instruction=instruction, by="program", reason=moment["reason"], moment=moment["seed"], copy=k)
     try:
         library()[instruction].way_out(Hand(y, 30., shake=Tremble(r, .7)))
     except (OutOfTime, BulbGone):
@@ -65,6 +92,23 @@ def ways_out(moments, physics=Physics(), first=100, second=20, most=6, seed=0, l
             out += good
             log(f"  {reason}: \"{z}\" {len(good)} recordings from {len(M)} moments")
     return out
+
+
+def homework(failures, physics=Physics(), want=240, most=40, seed=0):
+    """Practice between two rounds: every try of the recovery model that failed on the robot is set up in the twin, a little different
+    every time, and the program shows how it goes. So the new recordings are about exactly what the recovery model cannot do yet.
+    want: recordings for all failures together. most: for one failure. A failure that the program cannot solve either gets three chances"""
+    from .work import each
+    F, out = [copied(f, physics) for f in failures], []
+    left = list(range(len(F)))
+    for k in range(0, most * 2, 3):                                 # three variations of every failure, then look which ones are worth more time
+        tasks = [(F[i], F[i]["instruction"], k + n, seed + 7919 * i + 104_729 * (k + n)) for n in (1, 2, 3) for i in left]
+        R = each(partial(one, physics=physics, source="homework"), tasks, 4)
+        out += [x for x in R if x]
+        left = [i for m, i in enumerate(left) if any(R[m::len(left)])]
+        if len(out) >= min(want, most * len(F)) or not left:
+            break
+    return out[:want]
 
 
 def registered(recordings, enough):
