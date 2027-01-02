@@ -53,6 +53,16 @@ In 700 jobs in the twin 387 were finished. The others got stuck like this:
 | the robot has lost the bulb | 26 |
 | the bulb is half screwed in and does not turn further | 6 |
 
+### The same monitor with eyes
+
+`eyes.py` asks a vision-language model instead of the rules. It gets two camera pictures of three seconds ago and two of now, plus what the robot feels, and answers the same four questions. It works with every server that speaks the OpenAI format, for example Ollama on a laptop: `recovery-loop watch --eyes qwen3-vl:4b`.
+
+![what the monitor sees](pictures/what_the_monitor_sees.jpg)
+
+*Three moments, one per row. Left pair: three seconds ago, right pair: now. First row: the bulb does not go in. Second row: a bad grip. Third row: the bulb has just fallen off the lamp.*
+
+How good is that? So far there was one small test, with Claude as the vision-language model on 12 moments whose answers were hidden: it was right all 12 times about whether somebody has to step in, and chose the same way out as the rules in 10. **No model that fits on a laptop has been tested yet**, and all scores in this project were made with the rules.
+
 ## Getting the ways out written
 
 For every kind of trouble a language model gets a description of the moments and a list of moves it may use. It writes a short program. The program runs on 60 % of the moments, the language model reads what happened, and improves it. In the end the program is tested on the other 40 %. `agent.py`, `discover.py`

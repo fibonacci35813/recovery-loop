@@ -4,11 +4,21 @@ from __future__ import annotations
 import multiprocessing as mp
 import os
 
-CORES = int(os.environ.get("RECOVERY_CORES", 0)) or None        # None: all
+CORES = int(os.environ.get("RECOVERY_CORES", 0)) or None        # your own choice: export RECOVERY_CORES=4
+MEMORY = 1.5                                                     # gigabytes one process may need
 
 
-def cores():
-    return CORES or max(1, os.cpu_count() or 1)
+def cores() -> int:
+    """How many things to do at the same time: every real core (laptops report twice as many), as long as the memory is enough."""
+    if CORES:
+        return CORES
+    n = os.cpu_count() or 1
+    n = n if n <= 4 else max(4, n // 2)
+    try:
+        n = min(n, int(os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") / 1e9 / MEMORY))
+    except (AttributeError, ValueError, OSError):
+        pass                                                     # Windows does not tell
+    return max(1, n)
 
 
 def threads():

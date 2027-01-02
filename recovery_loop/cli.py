@@ -57,7 +57,8 @@ def doctor(a):
     line(True, "numpy", numpy.__version__)
     line(True, "PyTorch", torch.__version__)
     line(torch.cuda.is_available(), "graphics card", torch.cuda.get_device_name(0) if torch.cuda.is_available() else "none found. The loop does not need one", need=False)
-    line(True, "processor", f"{os.cpu_count()} cores, so {os.cpu_count()} repeats at the same time")
+    from .work import cores
+    line(True, "processor", f"{os.cpu_count()} cores reported, {cores()} things at the same time (export RECOVERY_CORES=... to change that)")
     from .demos import normal_job
     t = time.time()
     r = normal_job(0)
