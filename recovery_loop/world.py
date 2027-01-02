@@ -1,7 +1,8 @@
 """The simulated place: a Franka arm, a light bulb in a holder, and a lamp.
 
 What is real physics here (MuJoCo): the arm and its motors, the grip, the weight of the
-bulb, contact, slipping, falling and rolling.
+bulb, contact, slipping, falling, bouncing and rolling. The bulb is made of thin glass. If it
+hits something too hard, it breaks, and then the job is over. How hard is too hard: glass.py
 
 What is a RULE written by us: the screw thread. Simulating the real shape of a thread is
 slow and fragile, so the bulb catches when it is pressed in and turned to the start of the
@@ -16,6 +17,8 @@ from dataclasses import asdict, dataclass
 
 import mujoco as mj
 import numpy as np
+
+from .glass import GENTLE, KINDS, force_of_hit
 
 PANDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets/franka_emika_panda/panda.xml")
 
@@ -34,7 +37,11 @@ DT = 0.002                       # one physics step
 STEPS = 10                       # physics steps per motor command, so 50 commands a second
 
 HARD = [.99, .9995, .0005, .5, 2]     # a real thread and a real socket floor do not give way
-SOFT_RED, WHITE, LIT = [.85, .1, .1, 1], [.97, .97, .94, 1], [1, .86, .35, 1]
+CLEAR, GLOWING = [.80, .88, .92, .22], [1, .88, .55, .50]             # the glass, dark and lit
+PHOSPHOR, LIT = [.93, .74, .22, 1], [1, .97, .80, 1]                     # the four light strips inside
+BENCH = -.22, .62, .25                                                   # the wooden bench: from x, to x, half its width. 84 x 50 cm, so a bulb that rolls can fall off
+FLOOR = -.75                                                             # the room's floor, seen from the table top
+BOUNCE = .5                                                              # a bulb comes back from a wooden table with about half its speed (our guess)
 
 
 @dataclass
@@ -44,9 +51,12 @@ class Physics:
     arm_stiffness: float = 1.0    # how hard the arm motors pull towards their target, 1 = factory model
     delay: float = 0.0            # seconds between a command and the moment the motors get it
     lamp_height: float = 0.0      # the lamp stands this much higher than we think (metres)
-    bulb_mass: float = 0.060      # kilograms. Cannot be seen in a video: use a kitchen scale
+    bulb_mass: float = 0.033      # kilograms. Cannot be seen in a video: use a kitchen scale
     joint_friction: float = 0.0   # dry friction in the arm joints (newton metres)
     squeeze: float = 1.0          # force of the gripper, 1 = data sheet. Our copy trusts the data sheet, so an error ends up in finger_grip
+    bulb: str = "glass"           # "glass" can break, "plastic" cannot
+    glass: float = 1.0            # how strong the bulbs are, 1 = as in the tests of glass.py
+    table: str = "wood"           # what the table is made of: wood, tile, steel or plastic
 
 
 @dataclass
@@ -66,6 +76,23 @@ def _ring(body, r, top, depth, name, rgba, n=16, th=0.004):
                       size=[th / 2, (r + th) * np.tan(np.pi / n), depth / 2],
                       pos=[(r + th / 2) * np.cos(a), (r + th / 2) * np.sin(a), top - depth / 2],
                       quat=[np.cos(a / 2), 0, 0, np.sin(a / 2)])
+
+
+# the outside of the glass: height above the metal tip, radius
+SHELL = np.array([[.0258, .0133], [.0300, .0141], [.0340, .0152], [.0385, .0170], [.0430, .0192], [.0480, .0218], [.0530, .0243], [.0580, .0265], [.0640, .0284], [.0695, .0296]]
+                 + [[.075 + .030 * np.sin(a), .030 * np.cos(a)] for a in np.linspace(0, np.pi / 2, 12)])
+
+
+def envelope(n=40):
+    """the glass shell as triangles"""
+    V = [[r * np.cos(t), r * np.sin(t), z] for z, r in SHELL[:-1] for t in np.linspace(0, 2 * np.pi, n, endpoint=False)] + [[0, 0, SHELL[-1, 0]]]
+    F, k = [], len(SHELL) - 1
+    for i in range(k - 1):
+        for j in range(n):
+            a, b = i * n + j, i * n + (j + 1) % n
+            F += [[a, b, b + n], [a, b + n, a + n]]
+    F += [[(k - 1) * n + j, (k - 1) * n + (j + 1) % n, k * n] for j in range(n)]
+    return np.array(V), np.array(F)
 
 
 def build_model() -> mj.MjModel:
@@ -103,7 +130,9 @@ def build_model() -> mj.MjModel:
     s.add_texture(name="sky", type=mj.mjtTexture.mjTEXTURE_SKYBOX, builtin=mj.mjtBuiltin.mjBUILTIN_GRADIENT,
                   rgb1=[.86, .89, .91], rgb2=[.62, .68, .72], width=256, height=256)
     w.add_light(pos=[.3, -.8, 1.6], dir=[.1, .45, -.9], diffuse=[.6] * 3, castshadow=True)
-    w.add_geom(name="table", type=G.mjGEOM_BOX, size=[.45, .6, .02], pos=[.45, 0, -.02], rgba=[.78, .69, .57, 1])
+    x0, x1, y1 = BENCH
+    for name, size, pos, rgba in (("table", [(x1 - x0) / 2, y1, .02], [(x0 + x1) / 2, 0, -.02], [.78, .69, .57, 1]), ("ground", [3, 3, .05], [.3, 0, FLOOR - .05], [.62, .63, .64, 1])):
+        w.add_geom(name=name, type=G.mjGEOM_BOX, size=size, pos=pos, rgba=rgba, friction=[.35, .005, .0004], condim=6, priority=1)
 
     holder = w.add_body(name="holder", mocap=True)
     _ring(holder, .018, .022, .022, "holder", [.35, .4, .45, 1], th=.006)
@@ -123,13 +152,26 @@ def build_model() -> mj.MjModel:
     def part(name, kind, size, z, mass, rgba, **k):
         bulb.add_geom(name=name, type=kind, size=size, pos=[0, 0, z], mass=mass, rgba=rgba, **k)
 
-    part("cap", G.mjGEOM_CYLINDER, [CAP_R, .0110, 0], .0140, .02, metal, friction=[.25, .005, .0001])
+    part("cap", G.mjGEOM_CYLINDER, [CAP_R, .0110, 0], .0140, .0135, metal, friction=[.25, .005, .0001])      # with the electronics inside
     part("contact", G.mjGEOM_CYLINDER, [.005, .0015, 0], .0015, 0, metal, friction=[.25, .005, .0001])   # the small button below: a bulb does not stand by itself
     for i in range(4):
         part(f"rib{i}", G.mjGEOM_CYLINDER, [CAP_R + .0004, .0007, 0], .005 + .005 * i, 0, [.5, .51, .54, 1], contype=0, conaffinity=0)
-    part("neck", G.mjGEOM_CYLINDER, [.019, .011, 0], .036, .01, WHITE)
-    part("glass", G.mjGEOM_CAPSULE, [.030, .007, 0], .068, .03, WHITE, friction=[.9, .01, .0008], condim=6)
-    bulb.add_geom(name="dot", type=G.mjGEOM_SPHERE, size=[.0045, 0, 0], pos=[.020, 0, .0965], mass=0, rgba=SOFT_RED, contype=0, conaffinity=0)
+    part("neck", G.mjGEOM_CYLINDER, [.019, .011, 0], .036, .003, [0] * 4)                                     # solid for contacts, drawn as the thin shell below
+    part("glass", G.mjGEOM_CAPSULE, [.030, .007, 0], .068, .0125, [0] * 4, friction=[.9, .01, .0008], condim=6)
+    for name in ("neck", "glass"):
+        bulb.geoms[[g.name for g in bulb.geoms].index(name)].typeinertia = mj.mjtGeomInertia.mjINERTIA_SHELL
+    part("stem", G.mjGEOM_CYLINDER, [.0030, .014, 0], .038, .004, [.75, .85, .88, .45], contype=0, conaffinity=0)
+    for i in range(4):                                                                                       # four thin strips of light
+        t = np.pi / 2 * i + np.pi / 4
+        c, q = np.array([np.cos(t), np.sin(t), 0]), np.zeros(4)
+        mj.mju_quatZ2Vec(q, np.array([*(-.22 * c[:2]), 1.]) / np.linalg.norm([.22, 1]))
+        bulb.add_geom(name=f"strip{i}", type=G.mjGEOM_CAPSULE, size=[.0010, .0155, 0], pos=[*(.0095 * c[:2]), .070], quat=q, mass=0, rgba=PHOSPHOR, contype=0, conaffinity=0)
+    V, F = envelope()
+    s.add_mesh(name="envelope", uservert=V.ravel().tolist(), userface=F.ravel().tolist(), inertia=mj.mjtMeshInertia.mjMESH_INERTIA_SHELL)
+    s.add_material(name="clear glass", rgba=CLEAR, specular=1., shininess=.95)
+    bulb.add_geom(name="envelope", type=G.mjGEOM_MESH, meshname="envelope", material="clear glass", rgba=CLEAR, mass=0, contype=0, conaffinity=0)
+    bulb.add_geom(name="print", type=G.mjGEOM_BOX, size=[.0055, .0028, .0002], pos=[.0115, 0, .1030], quat=[np.cos(.2), 0, np.sin(.2), 0], mass=0,
+                  rgba=[.30, .32, .35, .9], contype=0, conaffinity=0)                                        # the maker's print shows how the bulb is turned
 
     # The thread rule uses a tiny invisible nut that can only turn and sink together. When the thread catches, the bulb is tied to it.
     nut = w.add_body(name="nut", gravcomp=1)
@@ -162,7 +204,8 @@ class World:
 
     HOME = np.array([0, 0.1, 0, -2.1, 0, 2.2, -.7853])
     # everything besides MuJoCo's own numbers that makes up a moment
-    MEMORY = ["lamp", "holder", "thread_start", "thread", "turned", "time", "q_target", "sight_error", "torque", "_last_yaw", "_yaw0", "_tick", "_queue"]
+    MEMORY = ["lamp", "holder", "thread_start", "thread", "turned", "time", "q_target", "sight_error", "torque", "_last_yaw", "_yaw0", "_tick", "_queue",
+              "strength", "broken", "force", "_pressed", "_below"]
 
     def __init__(self, physics: Physics | None = None, sight: Sight | None = None, model: mj.MjModel | None = None):
         self.m = model or build_model()
@@ -178,9 +221,15 @@ class World:
         self.jz, self.ja = find(O.mjOBJ_JOINT, "nut_z"), find(O.mjOBJ_JOINT, "nut_a")
         self.eq_screw, self.eq_grab = find(O.mjOBJ_EQUALITY, "screw"), find(O.mjOBJ_EQUALITY, "grab")
         self.ledge = find(O.mjOBJ_GEOM, "ledge")
-        self.glow = [find(O.mjOBJ_GEOM, x) for x in ("neck", "glass")]
+        self.strips, self.shell, self.print = [find(O.mjOBJ_GEOM, f"strip{i}") for i in range(4)], find(O.mjOBJ_GEOM, "envelope"), find(O.mjOBJ_GEOM, "print")
+        self.glass = [find(O.mjOBJ_GEOM, x) for x in ("neck", "glass")]
+        self._is_glass = np.isin(np.arange(m.ngeom), self.glass)
+        self._bouncy = [find(O.mjOBJ_GEOM, x) for x in ("table", "ground")]
         self.pads = [find(O.mjOBJ_GEOM, f + "_pad") for f in ("left_finger", "right_finger")]
         self.m_holder, self.m_lamp = (m.body_mocapid[find(O.mjOBJ_BODY, x)] for x in ("holder", "lamp"))
+        self._other = [self._what(g, mj.mj_id2name(m, O.mjOBJ_GEOM, g) or "") for g in range(m.ngeom)]
+        self._fine, self._v1, self._v2, self._f = None, np.zeros(6), np.zeros(6), np.zeros(6)
+        self.strength, self.broken, self.force, self._pressed, self._below = np.inf, None, 0., 0., 0
         self._eq0, self._mass0, self._in0 = m.eq_data.copy(), float(m.body_mass[self.bulb]), m.body_inertia[self.bulb].copy()
         self._grip_act = find(O.mjOBJ_ACTUATOR, "actuator8")
         self._gain0, self._bias0 = m.actuator_gainprm.copy(), m.actuator_biasprm.copy()
@@ -205,6 +254,7 @@ class World:
         m.actuator_gainprm[a, 0], m.actuator_biasprm[a, 1] = self._gain0[a, 0] * p.squeeze, self._bias0[a, 1] * p.squeeze
         mj.mj_setConst(m, self.k)                                   # uses the scratch copy, the real state is not touched
         self.hole = LAMP_TOP + p.lamp_height                        # true height of the hole
+        self.kind = KINDS[p.bulb]
 
     def reset(self, seed: int = 0):
         """a new start: lamp and holder move by up to 4 cm, the bulb and the start of the thread are turned at random"""
@@ -230,6 +280,10 @@ class World:
         self.thread, self.turned, self.time, self._tick, self._yaw0 = "loose", 0., 0., 0, 0.
         self._queue = []
         self.torque = 0.                                            # of the wrist, smoothed over about 0.05 s like a real sensor
+        self.strength = self.kind.strength(np.random.default_rng([seed, 17])) * self.physics.glass      # newtons. Every bulb is different, and nobody knows its strength
+        self.broken, self.force, self._pressed = None, 0., 0.       # force: the hardest hit on the glass since somebody last asked
+        self._below = 0                                             # motor commands since the bulb went over the edge of the table
+        self._show_glass(True)
         self.on_step = None
         mj.mj_forward(m, d)
         self._last_yaw = yaw_of(self.bulb_R())
@@ -272,7 +326,7 @@ class World:
     def grip_point(self): return self.bulb_pos() + self.bulb_R()[:, 2] * GRIP_Z
     def lean(self): return float(np.arccos(np.clip(self.bulb_R()[2, 2], -1, 1)))
     def depth(self): return float(self.hole - self.bulb_pos()[2])
-    def gone(self): return bool(self.bulb_pos()[2] < -.15)       # fell off the table
+    def gone(self): return self.broken is not None or self._below * DT * STEPS > 1        # broken, or it fell off the table a second ago and lies whole on the floor
     def finished(self): return self.thread == "straight" and self.turned >= TURNS - .06
     def held(self): return .052 < self.gap() < .0625 and np.linalg.norm(self.hand_pos() - self.grip_point()) < .02
 
@@ -319,12 +373,79 @@ class World:
         self.thread, self.turned = "loose", 0.
 
     def _light(self, on):
-        self.m.geom_rgba[self.glow] = LIT if on else WHITE
+        self.m.geom_rgba[self.strips] = LIT if on else PHOSPHOR
+        if self.broken is None:
+            self.m.geom_rgba[self.shell] = GLOWING if on else CLEAR
+
+    # ------------------------------------------------------------------ the glass
+    def _what(self, g, name):
+        """what the glass hits when it hits this part: material, and the story in words. None: soft finger pads and the bulb itself"""
+        body = mj.mj_id2name(self.m, mj.mjtObj.mjOBJ_BODY, self.m.geom_bodyid[g])
+        if g in self.pads or body in ("bulb", "nut"):
+            return None
+        return {"table": ("table", "fell on the table"), "ground": ("tile", "fell on the floor")}.get(name) or \
+            {"holder": ("plastic", "hit the holder"), "lamp": ("tile" if name.startswith("socket") else "steel", "hit the lamp")}.get(body, ("plastic", "was hit by the robot arm"))
+
+    def _show_glass(self, there):
+        m = self.m
+        m.geom_contype[self.glass] = m.geom_conaffinity[self.glass] = int(there)
+        m.geom_rgba[self.shell], m.geom_rgba[self.print, 3] = CLEAR if there else [0] * 4, .9 if there else 0
+
+    def _hits(self):
+        """After every step of physics: how hard does the glass hit something, and can it take that? See glass.py"""
+        m, d = self.m, self.d
+        pressed = 0.
+        g = d.contact.geom[:d.ncon]
+        a = self._is_glass[g]
+        for i in np.nonzero(a[:, 0] != a[:, 1])[0]:
+            k = 0 if a[i, 0] else 1
+            mine, other = int(g[i, k]), int(g[i, 1 - k])
+            if self._other[other] is None:
+                continue
+            material, story = self._other[other]
+            material = self.physics.table if material == "table" else material
+            pos, n = d.contact.pos[i], d.contact.frame[i, :3] * (1 if k == 0 else -1)            # n points from the glass to the other thing
+            mj.mj_objectVelocity(m, d, mj.mjtObj.mjOBJ_BODY, self.bulb, self._v1, 0)
+            mj.mj_objectVelocity(m, d, mj.mjtObj.mjOBJ_GEOM, other, self._v2, 0)
+            v = (self._v1[3:] + np.cross(self._v1[:3], pos - d.xipos[self.bulb]) - self._v2[3:] - np.cross(self._v2[:3], pos - d.geom_xpos[other])) @ n
+            mj.mj_contactForce(m, d, i, self._f)
+            pressed = max(pressed, self._f[0])
+            if v > GENTLE:
+                R = d.ximat[self.bulb].reshape(3, 3)
+                turn = R.T @ np.cross(pos - d.xipos[self.bulb], n)
+                mass = 1 / (1 / m.body_mass[self.bulb] + np.sum(turn ** 2 / m.body_inertia[self.bulb]))
+                F = force_of_hit(mass, v, material, self.kind.thickness, .030 if mine == self.glass[1] else .019)
+                self.force = max(self.force, F)
+                if F > self.strength:
+                    return self._break(story, F, v, pos)
+        self._pressed += .1 * (pressed - self._pressed)                                          # a steady push, averaged over 20 ms
+        self.force = max(self.force, self._pressed)
+        if self._pressed > self.strength:
+            self._break("was crushed", self._pressed, 0., pos)
+
+    def _break(self, story, force, speed, pos):
+        q, v, R = self.d.qpos[self.qb:self.qb + 7], self.d.qvel[self.vb:self.vb + 6], self.bulb_R()
+        self.broken = dict(story=story, force=round(float(force)), strength=round(self.strength), speed=round(float(speed), 2), height=round(float(speed) ** 2 / 19.62, 3),
+                           time=round(self.time, 3), place=(R.T @ (pos - self.bulb_pos())).tolist(), pose=q.tolist(), velocity=v.tolist())
+        self._show_glass(False)
 
     # ------------------------------------------------------------------ moving
+    def _advance(self):
+        """one step of physics. A flying bulb gets four times finer steps, so that it does not sink into the table when it lands"""
+        m, d = self.m, self.d
+        fine = self.broken is None and np.dot(d.qvel[self.vb:self.vb + 3], d.qvel[self.vb:self.vb + 3]) > .12
+        if fine != self._fine:
+            damping = -np.log(BOUNCE) / np.hypot(np.pi, np.log(BOUNCE))
+            self._fine, m.opt.timestep = fine, DT / 4 if fine else DT
+            m.geom_solref[self._bouncy] = [1 / (damping * (1400 if fine else 350)), damping]
+        for _ in range(4 if fine else 1):
+            mj.mj_step(m, d)
+            if self.broken is None:
+                self._hits()
+
     def step(self):
         for _ in range(STEPS):
-            mj.mj_step(self.m, self.d)
+            self._advance()
             if self.d.warning[mj.mjtWarning.mjWARN_BADQACC].number:
                 raise RuntimeError("the physics became unstable")
             self.torque += .04 * (self.d.qfrc_actuator[6] - self.torque)
@@ -332,6 +453,7 @@ class World:
             if self._tick % 2 == 0:
                 self._thread_rule()
         self.time += DT * STEPS
+        self._below = self._below + 1 if self.d.xpos[self.bulb][2] < -.15 else 0
         if self.on_step:
             self.on_step(self)
 
@@ -385,9 +507,10 @@ class World:
         d.qpos[:], d.qvel[:], d.ctrl[:], d.qacc_warmstart[:] = s["q"], s["v"], s["c"], s["warm"]
         d.mocap_pos[:], d.eq_active[:] = s["mocap"], s["on"]
         for k in self.MEMORY:
-            setattr(self, k, copy.deepcopy(s["memory"][k]))
+            setattr(self, k, copy.deepcopy(s["memory"].get(k, dict(strength=np.inf, broken=None).get(k, 0.))))      # older moments know nothing about glass
         self._place_furniture()                                     # the lamp stands as high as this physics says
         self._flicker = np.random.default_rng(self._tick + 77)
         self.on_step = None
+        self._show_glass(self.broken is None)
         mj.mj_forward(m, d)
         self._light(self.finished())

@@ -14,7 +14,7 @@ import numpy as np
 
 from .world import Physics, Sight, World
 
-ROBOT_WORLD = Physics(finger_grip=.45, arm_stiffness=.60, delay=.04, lamp_height=.003, bulb_mass=.075, joint_friction=.3, squeeze=.85)
+ROBOT_WORLD = Physics(finger_grip=.45, arm_stiffness=.60, delay=.04, lamp_height=.003, bulb_mass=.035, joint_friction=.3, squeeze=.85, glass=.85)
 ROBOT_SIGHT = Sight(place=.0006, lean=np.deg2rad(.6), flicker=.0002)
 
 TEXTBOOK = Physics()

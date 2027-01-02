@@ -175,7 +175,7 @@ def fit(log=print, tests=None):
     """Returns the fitted physics and a report. bulb_mass is not fitted: it cannot be seen in movements, so it is weighed."""
     T = tests or [wave(), press(), pull()]
     wv, pr, tw = T
-    p = Physics(bulb_mass=.075)                               # kitchen scale
+    p = Physics(bulb_mass=.035)                               # kitchen scale
     before = dict(wave=off(replay(wv, Physics()), wv.seen, "hand"), press=off(replay(pr, Physics()), pr.seen, "tip"), pull=off_pull(tw, Physics()))
     best = None
     for delay in (0., .02, .04, .06, .08):
