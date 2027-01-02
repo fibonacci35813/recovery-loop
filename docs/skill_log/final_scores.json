@@ -1,0 +1,92 @@
+[
+ {
+  "reason": "the bulb is at the lamp but does not go in",
+  "instruction": "Lift the bulb off the rim and line it up again.",
+  "moments": 42,
+  "workable": 42,
+  "then_finished": 42,
+  "seconds": 7.2,
+  "lost_work": 0.0
+ },
+ {
+  "reason": "the bulb sits crooked in the lamp and does not turn",
+  "instruction": "Set the crooked bulb straight in the lamp.",
+  "moments": 27,
+  "workable": 24,
+  "then_finished": 24,
+  "seconds": 9.1,
+  "lost_work": 0.0
+ },
+ {
+  "reason": "the bulb sits crooked in the lamp and does not turn",
+  "instruction": "Lift the bulb off the rim and line it up again.",
+  "moments": 27,
+  "workable": 21,
+  "then_finished": 21,
+  "seconds": 8.1,
+  "lost_work": 0.07
+ },
+ {
+  "reason": "the bulb has fallen over",
+  "instruction": "Stand the fallen bulb up in its holder.",
+  "moments": 25,
+  "workable": 22,
+  "then_finished": 15,
+  "seconds": 13.2,
+  "lost_work": 0.0
+ },
+ {
+  "reason": "the bulb hangs askew in the fingers",
+  "instruction": "Lift the bulb off the rim and line it up again.",
+  "moments": 20,
+  "workable": 13,
+  "then_finished": 13,
+  "seconds": 7.4,
+  "lost_work": 0.64
+ },
+ {
+  "reason": "the bulb hangs askew in the fingers",
+  "instruction": "Set the crooked bulb straight in the lamp.",
+  "moments": 20,
+  "workable": 13,
+  "then_finished": 13,
+  "seconds": 8.4,
+  "lost_work": 0.61
+ },
+ {
+  "reason": "the robot has lost the bulb",
+  "instruction": "Take a new grip on the bulb.",
+  "moments": 11,
+  "workable": 9,
+  "then_finished": 9,
+  "seconds": 5.6,
+  "lost_work": 0.0
+ },
+ {
+  "reason": "the robot has lost the bulb",
+  "instruction": "Stand the fallen bulb up in its holder.",
+  "moments": 11,
+  "workable": 7,
+  "then_finished": 3,
+  "seconds": 14.2,
+  "lost_work": 0.27
+ },
+ {
+  "reason": "the bulb is half screwed in and does not turn further",
+  "instruction": "Take a new grip on the bulb.",
+  "moments": 3,
+  "workable": 3,
+  "then_finished": 3,
+  "seconds": 5.5,
+  "lost_work": 0.0
+ },
+ {
+  "reason": "the bulb is half screwed in and does not turn further",
+  "instruction": "Lift the bulb off the rim and line it up again.",
+  "moments": 3,
+  "workable": 3,
+  "then_finished": 3,
+  "seconds": 5.5,
+  "lost_work": 0.0
+ }
+]
